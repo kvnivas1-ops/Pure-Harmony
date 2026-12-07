@@ -1,0 +1,15 @@
+{
+  "id": "/pause/app/",
+  "name": "Pause by Pure Harmony",
+  "short_name": "Pause",
+  "description": "Take 10, 20 or 30 minutes away from the scroll.",
+  "start_url": "/pause/app/",
+  "scope": "/pause/app/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f8fb",
+  "theme_color": "#f7f8fb",
+  "icons": [
+    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
