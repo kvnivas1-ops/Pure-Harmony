@@ -2,7 +2,7 @@
   "id": "/pause/app/",
   "name": "Pause by Pure Harmony",
   "short_name": "Pause",
-  "description": "Take 10, 20 or 30 minutes away from the scroll.",
+  "description": "A guided space for focus, calm and sleep.",
   "start_url": "/pause/app/",
   "scope": "/pause/app/",
   "display": "standalone",
@@ -10,6 +10,11 @@
   "background_color": "#f7f8fb",
   "theme_color": "#f7f8fb",
   "icons": [
-    {"src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
   ]
 }
