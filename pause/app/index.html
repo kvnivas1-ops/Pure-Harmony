@@ -37,7 +37,7 @@ main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28
 <body>
 <div class="app">
 <header class="top"><div class="brand"><span class="mark">✳</span><span>PAUSE <span style="font-weight:500;color:#9299a5">BY PURE HARMONY</span></span></div><small id="connection">A moment for yourself</small></header>
-<div class="install" id="installTip"><strong>Install Pause on your iPhone</strong><br>Tap the Share button in Safari, then choose <strong>Add to Home Screen</strong>. Open Pause from your Home Screen next time.</div>
+<div class="install" id="installTip"><strong id="installTitle">Install Pause on your phone</strong><br><span id="installText">On iPhone, tap Share in Safari, then choose Add to Home Screen.</span><br><button id="installButton" type="button" style="display:none;margin-top:8px">Install Pause</button></div>
 <main>
 <section class="chooser" id="chooser">
 <div class="eyebrow">A little space, just for you</div>
@@ -84,7 +84,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&deadline)
 const saved=Number(localStorage.getItem("pauseDeadline")||0);if(saved>Date.now()){deadline=saved;totalSeconds=Number(localStorage.getItem("pauseDuration")||600);show("session");tick();interval=setInterval(tick,1000)}else{stop();show("chooser")}
 if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-if(isIOS&&!standalone)$("installTip").classList.add("show");
+if(isIOS&&!standalone){$("installTip").classList.add("show");$("installTitle").textContent="Add Pause to your iPhone";$("installText").textContent="Tap the Share button in Safari, then choose Add to Home Screen.";}\nlet installPrompt=null;window.addEventListener("beforeinstallprompt",event=>{event.preventDefault();installPrompt=event;$("installTip").classList.add("show");$("installTitle").textContent="Install Pause";$("installText").textContent="Add Pause to your Home Screen for a more app-like experience.";$("installButton").style.display="inline-block";});$("installButton").addEventListener("click",async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$("installButton").style.display="none";});window.addEventListener("appinstalled",()=>{$("installTip").classList.remove("show");});
 if(!navigator.onLine)$("connection").textContent="Offline ready";window.addEventListener("offline",()=>$("connection").textContent="Offline ready");window.addEventListener("online",()=>$("connection").textContent="A moment for yourself");
 </script>
 </body>
