@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pause by Pure Harmony | Make Space for What Matters</title>
+  <meta name="description" content="Meet Pause by Pure Harmony. A simple digital-wellbeing app that helps you step away from distracting apps for 10, 20 or 30 minutes and return to what matters." />
+  <link rel="canonical" href="https://pureharmony.in/pause" />
+  <meta name="robots" content="index,follow" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Pure Harmony Counseling" />
+  <meta property="og:title" content="Pause by Pure Harmony | Make Space for What Matters" />
+  <meta property="og:description" content="A little space between an impulse and an action. Step away from distracting apps for 10, 20 or 30 minutes." />
+  <meta property="og:url" content="https://pureharmony.in/pause" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Quicksand:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../assets/css/style.css" />
+  <style>
+    .pause-page { --pause-ink:#172033; --pause-muted:#626b79; --pause-yellow:#F3A60D; --pause-cyan:#55BFF9; --pause-lilac:#BDACCF; color:var(--pause-ink); overflow:hidden; }
+    .pause-page * { box-sizing:border-box; }
+    .pause-wrap { width:min(1120px,calc(100% - 40px)); margin:0 auto; }
+    .pause-hero { position:relative; padding:82px 0 76px; background:linear-gradient(120deg,rgba(243,166,13,.20),rgba(85,191,249,.20) 55%,rgba(189,172,207,.34)); }
+    .pause-hero:before,.pause-hero:after { content:"";position:absolute;border-radius:50%;filter:blur(1px);pointer-events:none; }
+    .pause-hero:before { width:300px;height:300px;right:-100px;top:-110px;background:rgba(85,191,249,.22); }
+    .pause-hero:after { width:220px;height:220px;left:-100px;bottom:-100px;background:rgba(243,166,13,.18); }
+    .pause-hero-grid { position:relative;z-index:1;display:grid;grid-template-columns:1.02fr .98fr;gap:58px;align-items:center; }
+    .pause-kicker { display:inline-flex;align-items:center;gap:9px;padding:8px 14px;border:1px solid rgba(23,32,51,.10);border-radius:999px;background:rgba(255,255,255,.72);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase; }
+    .pause-kicker i { width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--pause-yellow),var(--pause-cyan),var(--pause-lilac)); }
+    .pause-title { font:400 clamp(54px,7vw,82px)/.98 "Instrument Serif",serif;margin:22px 0 18px;letter-spacing:-.035em;color:#172033; }
+    .pause-title span { font-style:italic;background:linear-gradient(100deg,#c78616,#2698d0,#9276ad);-webkit-background-clip:text;background-clip:text;color:transparent; }
+    .pause-lead { max-width:530px;font-size:18px;line-height:1.85;color:#485365;margin:0 0 27px; }
+    .pause-actions { display:flex;align-items:center;gap:18px;flex-wrap:wrap; }
+    .pause-cta { display:inline-flex;align-items:center;justify-content:center;padding:14px 24px;border-radius:999px;background:linear-gradient(105deg,#F3A60D,#55BFF9 58%,#BDACCF);color:#172033!important;font-weight:700;text-decoration:none!important;box-shadow:0 12px 26px rgba(50,95,130,.16); }
+    .pause-cta:hover { transform:translateY(-2px); }
+    .pause-note { color:#667085;font-size:12px;margin:15px 0 0;line-height:1.6; }
+    .pause-visual { display:flex;align-items:center;justify-content:center;gap:14px;min-height:430px;position:relative; }
+    .pause-orbit { position:absolute;width:370px;height:370px;border:1px solid rgba(23,32,51,.10);border-radius:50%; }
+    .pause-orbit:before,.pause-orbit:after { content:"";position:absolute;border-radius:50%;background:#fff;box-shadow:0 5px 18px rgba(23,32,51,.08); }
+    .pause-orbit:before { width:13px;height:13px;top:48px;right:45px;background:var(--pause-cyan); }
+    .pause-orbit:after { width:10px;height:10px;bottom:60px;left:28px;background:var(--pause-yellow); }
+    .pause-phone { position:relative;width:218px;height:414px;padding:9px;border-radius:35px;background:#172033;box-shadow:0 25px 65px rgba(23,32,51,.25);transform:rotate(-3deg);z-index:2; }
+    .pause-screen { height:100%;border-radius:27px;overflow:hidden;background:linear-gradient(160deg,#fff 0%,#f8fbff 65%,#f4eff9 100%);padding:20px 15px;color:#172033;text-align:center;position:relative; }
+    .pause-island { width:66px;height:17px;border-radius:20px;background:#172033;margin:-12px auto 24px; }
+    .pause-brandline { font-size:10px;font-weight:700;letter-spacing:.14em;color:#7b8492;text-transform:uppercase; }
+    .pause-screen h3 { font:400 31px/1.05 "Instrument Serif",serif;margin:17px 0 8px; }
+    .pause-screen p { font-size:10px;color:#687386;line-height:1.6;margin:0; }
+    .pause-ring { width:142px;height:142px;border-radius:50%;margin:25px auto 18px;display:grid;place-items:center;background:conic-gradient(#55BFF9 0 76%,#e7eaf0 76% 100%);position:relative; }
+    .pause-ring:before { content:"";position:absolute;inset:8px;border-radius:50%;background:#fff; }
+    .pause-ring strong { position:relative;font:400 36px "Instrument Serif",serif; }
+    .pause-screen .pause-start { display:block;padding:12px 8px;border-radius:999px;background:linear-gradient(100deg,#F3A60D,#55BFF9,#BDACCF);font-size:10px;font-weight:700;letter-spacing:.06em; }
+    .pause-screen .pause-small { margin-top:14px;font-size:8px; }
+    .pause-phone-back { width:186px;height:348px;padding:8px;border-radius:30px;background:#fff;box-shadow:0 18px 50px rgba(23,32,51,.14);transform:translateY(30px) rotate(7deg);z-index:1; }
+    .pause-back-inner { height:100%;border-radius:23px;padding:23px 13px;background:linear-gradient(145deg,#eef8fd,#f7f1fb);text-align:center; }
+    .pause-back-inner .tiny {font-size:9px;letter-spacing:.1em;color:#7b8492;font-weight:700}
+    .pause-back-inner h4 {font:400 27px "Instrument Serif",serif;margin:17px 0 7px}
+    .pause-back-inner p {font-size:9px;color:#667085;line-height:1.5}
+    .pause-options { display:flex;gap:6px;margin:22px 0 14px; }
+    .pause-options span {flex:1;padding:10px 0;border-radius:12px;background:#fff;border:1px solid #e5e7eb;font-size:10px;font-weight:700}
+    .pause-options span:first-child {background:#e4f5fd;border-color:#55BFF9}
+    .pause-appdots {display:flex;justify-content:center;gap:8px;margin:22px 0}
+    .pause-appdots i {width:24px;height:24px;border-radius:8px;background:linear-gradient(135deg,#f3c56b,#e89dbe)}
+    .pause-appdots i:nth-child(2){background:linear-gradient(135deg,#83c9ed,#b9a5d9)}
+    .pause-appdots i:nth-child(3){background:linear-gradient(135deg,#b5d7b9,#6db7a9)}
+    .pause-appdots i:nth-child(4){background:linear-gradient(135deg,#f0a58e,#d2a1c9)}
+    .pause-section { padding:76px 0; }
+    .pause-section.soft { background:linear-gradient(180deg,#fbfcfe,#f7f9fc); }
+    .pause-heading { max-width:720px;margin:0 auto 42px;text-align:center; }
+    .pause-eyebrow { font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#568aa8; }
+    .pause-heading h2 { font:400 clamp(36px,5vw,52px)/1.08 "Instrument Serif",serif;margin:12px 0;color:#172033; }
+    .pause-heading p { color:#667085;line-height:1.8;margin:0;font-size:15px; }
+    .pause-benefits { display:grid;grid-template-columns:repeat(3,1fr);gap:18px; }
+    .pause-benefit { padding:27px 24px;border:1px solid #e8ebf0;border-radius:22px;background:#fff;box-shadow:0 10px 28px rgba(23,32,51,.035); }
+    .pause-icon { width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,rgba(243,166,13,.23),rgba(85,191,249,.25),rgba(189,172,207,.35));font-size:19px;margin-bottom:18px; }
+    .pause-benefit h3 { font:400 25px "Instrument Serif",serif;margin:0 0 9px; }
+    .pause-benefit p { color:#687386;font-size:13px;line-height:1.8;margin:0; }
+    .pause-steps { display:grid;grid-template-columns:repeat(3,1fr);gap:26px;counter-reset:step; }
+    .pause-step {position:relative;padding:26px 22px;border-radius:20px;background:#fff;border:1px solid #e8ebf0;}
+    .pause-step:before {counter-increment:step;content:"0" counter(step);display:block;font:400 38px "Instrument Serif",serif;color:#4d9bc3;margin-bottom:15px}
+    .pause-step h3 {font:400 24px "Instrument Serif",serif;margin:0 0 8px}
+    .pause-step p {font-size:13px;line-height:1.75;color:#687386;margin:0}
+    .pause-showcase { display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch; }
+    .pause-shot {padding:22px 20px 25px;border-radius:22px;background:#fff;border:1px solid #e8ebf0;text-align:center;box-shadow:0 10px 28px rgba(23,32,51,.035)}
+    .pause-shot-device {width:150px;height:240px;margin:0 auto 18px;border:6px solid #172033;border-radius:25px;padding:8px;background:linear-gradient(160deg,#fff,#f4f8fc);box-shadow:0 12px 24px rgba(23,32,51,.12);display:flex;flex-direction:column;align-items:center}
+    .pause-shot-notch {width:45px;height:9px;border-radius:10px;background:#172033;margin:-3px auto 17px}
+    .pause-shot-label {font-size:8px;letter-spacing:.12em;font-weight:700;color:#8992a1}
+    .pause-shot-device h4 {font:400 23px "Instrument Serif",serif;margin:13px 0 4px}
+    .pause-shot-device p {font-size:8px;color:#758093;margin:0}
+    .pause-mini-ring {width:85px;height:85px;border-radius:50%;border:5px solid #55BFF9;display:grid;place-items:center;margin:16px 0 13px;font:400 22px "Instrument Serif",serif}
+    .pause-mini-btn {width:100%;border-radius:20px;padding:8px 4px;background:linear-gradient(100deg,#F3A60D,#55BFF9,#BDACCF);font-size:8px;font-weight:700;color:#172033}
+    .pause-shot h3 {font:400 23px "Instrument Serif",serif;margin:0 0 6px}
+    .pause-shot>p {font-size:12px;line-height:1.7;color:#687386;margin:0}
+    .pause-duration {display:flex;gap:7px;margin:22px 0 16px;width:100%}
+    .pause-duration span {flex:1;border:1px solid #e2e7ee;border-radius:9px;padding:8px 0;font-size:9px;font-weight:700}
+    .pause-duration span:first-child {background:#e6f5fb;border-color:#55BFF9}
+    .pause-complete {margin:22px 0 13px;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#fce8b8,#d8effb,#e9ddf4);font-size:29px}
+    .pause-disclaimer {max-width:850px;margin:25px auto 0;padding:16px 19px;border-left:3px solid #55BFF9;background:#f7fafc;border-radius:0 12px 12px 0;color:#687386;font-size:12px;line-height:1.75}
+    .pause-final {padding:68px 20px;text-align:center;background:linear-gradient(110deg,rgba(243,166,13,.22),rgba(85,191,249,.22),rgba(189,172,207,.30))}
+    .pause-final h2 {font:400 clamp(38px,5vw,54px)/1.08 "Instrument Serif",serif;margin:0 0 12px}
+    .pause-final p {color:#566273;max-width:560px;margin:0 auto 23px;line-height:1.8;font-size:14px}
+    .pause-coming {display:inline-flex;padding:13px 21px;border:1px solid rgba(23,32,51,.22);border-radius:999px;color:#172033;font-weight:700;background:rgba(255,255,255,.62);font-size:13px}
+    @media(max-width:850px){.pause-hero-grid{grid-template-columns:1fr;gap:25px}.pause-visual{min-height:400px}.pause-benefits,.pause-steps,.pause-showcase{grid-template-columns:1fr 1fr}.pause-benefit:last-child,.pause-step:last-child,.pause-shot:last-child{grid-column:1/-1}}
+    @media(max-width:600px){.pause-wrap{width:min(100% - 30px,1120px)}.pause-hero{padding:55px 0 45px}.pause-lead{font-size:16px}.pause-visual{transform:scale(.88);margin:-12px -20px;min-height:360px}.pause-phone{width:195px;height:375px}.pause-phone-back{width:160px;height:315px}.pause-section{padding:55px 0}.pause-benefits,.pause-steps,.pause-showcase{grid-template-columns:1fr}.pause-benefit:last-child,.pause-step:last-child,.pause-shot:last-child{grid-column:auto}.pause-actions{align-items:flex-start;flex-direction:column}.pause-title{font-size:58px}}
+    @media(prefers-reduced-motion:no-preference){.pause-cta{transition:transform .2s ease,box-shadow .2s ease}.pause-ring{animation:pause-breathe 7s ease-in-out infinite}@keyframes pause-breathe{0%,100%{transform:scale(.98)}50%{transform:scale(1.035)}}}
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"SoftwareApplication",
+    "name":"Pause by Pure Harmony",
+    "applicationCategory":"HealthApplication",
+    "operatingSystem":"iOS",
+    "description":"A digital-wellbeing app concept designed to help people take intentional breaks from selected distracting apps for 10, 20 or 30 minutes.",
+    "publisher":{"@type":"Organization","name":"Pure Harmony Counseling","url":"https://pureharmony.in/"}
+  }
+  </script>
+</head>
+<body>
+<header class="site-header">
+  <div class="container navbar">
+    <a href="../index.html" class="nav-logo">
+      <img src="../assets/img/logo.png" alt="Pure Harmony logo" width="38" height="38" />
+      <span class="nav-logo-text">Pure Harmony Counseling</span>
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="../index.html">Home</a>
+      <details class="nav-dropdown"><summary>Therapy Services</summary><div class="nav-dropdown-menu">
+        <div class="nav-dropdown-group"><strong>Couples &amp; Marriage</strong><a href="../couple-therapy.html">Couple Therapy</a><a href="../online-couple-therapy.html">Online Couple Therapy</a><a href="../premarital-counselling-chennai.html">Premarital Counselling</a></div>
+        <div class="nav-dropdown-group"><strong>Relationship Support</strong><a href="../marriage-counselling-trust-issues.html">Trust Issues</a><a href="../marriage-counselling-after-infidelity.html">Infidelity</a><a href="../marriage-counselling-in-law-problems.html">In-Law Problems</a></div>
+        <div class="nav-dropdown-group"><strong>Explore</strong><a href="../therapists.html">Therapists</a><a href="../resources.html">Resources</a><a href="../book.html">Book a Session</a></div>
+      </div></details>
+      <a href="../therapists.html">Therapists</a><a href="../resources.html">Blog</a><a href="../book.html">Book a Session</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pause-page">
+  <section class="pause-hero">
+    <div class="pause-wrap pause-hero-grid">
+      <div>
+        <div class="pause-kicker"><i></i> A digital-wellbeing idea from Pure Harmony</div>
+        <h1 class="pause-title">A little space<br>to <span>pause.</span></h1>
+        <p class="pause-lead">You picked up your phone without thinking. It happens. Pause helps you interrupt that moment, step away from distracting apps, and give your attention back to what matters.</p>
+        <div class="pause-actions">
+          <a class="pause-cta" href="#how-it-works">See how Pause works <span aria-hidden="true">&nbsp;↓</span></a>
+        </div>
+        <p class="pause-note">Choose 10, 20 or 30 minutes. No feeds. No streak pressure. Just a little breathing room.</p>
+      </div>
+      <div class="pause-visual" aria-label="Preview of the Pause app interface">
+        <div class="pause-orbit"></div>
+        <div class="pause-phone-back">
+          <div class="pause-back-inner">
+            <div class="tiny">YOUR TIME, YOUR CHOICE</div><h4>How long would you like?</h4><p>Take a moment away from the scroll.</p>
+            <div class="pause-options"><span>10 min</span><span>20 min</span><span>30 min</span></div>
+            <div class="pause-appdots"><i></i><i></i><i></i><i></i></div>
+            <p>Choose the apps you want to pause.</p>
+          </div>
+        </div>
+        <div class="pause-phone">
+          <div class="pause-screen">
+            <div class="pause-island"></div><div class="pause-brandline">PURE HARMONY PRESENTS</div>
+            <h3>Make room<br>for the moment.</h3><p>One small choice can change the next ten minutes.</p>
+            <div class="pause-ring"><strong>10:00</strong></div>
+            <div class="pause-start">START MY PAUSE</div><p class="pause-small">A little less scrolling. A little more living.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pause-section">
+    <div class="pause-wrap">
+      <div class="pause-heading"><span class="pause-eyebrow">Why Pause?</span><h2>Make a little room for real life.</h2><p>Not every urge needs to become another twenty minutes on a screen. Pause gives you a simple way to step out of autopilot and choose what you do next.</p></div>
+      <div class="pause-benefits">
+        <article class="pause-benefit"><div class="pause-icon">◷</div><h3>Interrupt the scroll</h3><p>Create a deliberate break when you catch yourself opening an app out of habit, boredom or impulse.</p></article>
+        <article class="pause-benefit"><div class="pause-icon">◎</div><h3>Bring your attention back</h3><p>Use a short, defined window to read, stretch, get some fresh air, talk to someone or simply be present.</p></article>
+        <article class="pause-benefit"><div class="pause-icon">✳</div><h3>Start small, feel the difference</h3><p>Ten minutes is a manageable place to begin. Choose a longer pause when you want more space away from selected apps.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="pause-section soft" id="how-it-works">
+    <div class="pause-wrap">
+      <div class="pause-heading"><span class="pause-eyebrow">Simple by design</span><h2>Three steps. One intentional break.</h2><p>Pause is designed to make the better choice feel like the easier choice.</p></div>
+      <div class="pause-steps">
+        <article class="pause-step"><h3>Choose your time</h3><p>Pick 10, 20 or 30 minutes. Keep it short or give yourself a little longer.</p></article>
+        <article class="pause-step"><h3>Start your pause</h3><p>Allow the app to restrict the distracting apps you selected for the session, using Apple's Screen Time permissions.</p></article>
+        <article class="pause-step"><h3>Do something offline</h3><p>Put your phone aside and return to your day. When the session ends, your selected app restrictions are lifted.</p></article>
+      </div>
+      <div class="pause-disclaimer">A note on how iPhone restrictions work: iOS does not let third-party apps lock the entire phone. The planned Pause experience will use Apple's Screen Time frameworks to restrict selected apps and websites with your permission. Emergency and essential system functions remain available.</div>
+    </div>
+  </section>
+
+  <section class="pause-section">
+    <div class="pause-wrap">
+      <div class="pause-heading"><span class="pause-eyebrow">A first look</span><h2>Designed to feel calm, not demanding.</h2><p>These are concept previews of the planned app experience. The final interface may change as the iOS app is developed.</p></div>
+      <div class="pause-showcase">
+        <article class="pause-shot"><div class="pause-shot-device"><div class="pause-shot-notch"></div><div class="pause-shot-label">PAUSE BY PURE HARMONY</div><h4>Take a moment.</h4><p>Choose how long to step away.</p><div class="pause-duration"><span>10</span><span>20</span><span>30</span></div><div class="pause-mini-btn">START PAUSE</div></div><h3>Choose your time</h3><p>Three clear options. No complicated settings.</p></article>
+        <article class="pause-shot"><div class="pause-shot-device"><div class="pause-shot-notch"></div><div class="pause-shot-label">YOUR TIME STARTS NOW</div><h4>Stay with this moment.</h4><div class="pause-mini-ring">19:42</div><p>Selected apps are paused.</p><div class="pause-mini-btn">BREATHE. RESET. RETURN.</div></div><h3>Stay in your pause</h3><p>A quiet countdown keeps the experience focused and distraction-free.</p></article>
+        <article class="pause-shot"><div class="pause-shot-device"><div class="pause-shot-notch"></div><div class="pause-shot-label">A MOMENT WELL SPENT</div><h4>You made space.</h4><div class="pause-complete">✳</div><p>Your pause is complete.<br>Welcome back to what matters.</p><div class="pause-mini-btn">DONE</div></div><h3>Come back refreshed</h3><p>A gentle finish. No scores, guilt or pressure to keep a streak.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="pause-final" id="download">
+    <div class="pause-wrap">
+      <h2>Less scrolling.<br>More living.</h2>
+      <p>Pause is being shaped as a simple iPhone app from Pure Harmony. We're working towards making it available on the App Store.</p>
+      <span class="pause-coming">App Store availability coming soon</span>
+      <p class="pause-note">The download link will be added here once the app has completed Apple's review and is available to install.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <span>© <span id="year"></span> Pure Harmony Counseling, Chennai. All rights reserved.</span>
+    <span><a href="../index.html">Pure Harmony</a> · <a href="../book.html">Book a session</a></span>
+  </div>
+</footer>
+<script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
