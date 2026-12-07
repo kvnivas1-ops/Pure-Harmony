@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f8fb">
+<meta name="description" content="Pause by Pure Harmony. Take 10, 20 or 30 minutes away from the scroll.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pause">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>Pause | Pure Harmony</title>
+<style>
+:root{--ink:#172033;--muted:#697386;--yellow:#f3a60d;--cyan:#55bff9;--lilac:#bdaccf;--line:#e8ebf0;--paper:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 10% 5%,rgba(243,166,13,.14),transparent 32%),radial-gradient(circle at 90% 12%,rgba(85,191,249,.16),transparent 32%),linear-gradient(160deg,#fbfcfe,#f4f1f8);color:var(--ink);font-family:Quicksand,system-ui,sans-serif}
+button{font:inherit}.app{width:min(100%,540px);min-height:100svh;margin:auto;padding:env(safe-area-inset-top) 22px calc(28px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0 18px}.brand{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.12em;font-weight:700}.mark{width:32px;height:32px;border-radius:11px;background:linear-gradient(135deg,var(--yellow),var(--cyan),var(--lilac));display:grid;place-items:center;color:#172033;font-size:17px}.top small{font-size:11px;color:var(--muted)}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:28px 0 44px}.eyebrow{text-align:center;font-size:11px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:#6793ad}.headline{text-align:center;font:400 clamp(48px,12vw,66px)/.98 "Instrument Serif",serif;margin:17px 0 13px;letter-spacing:-.025em}.headline em{font-weight:400;background:linear-gradient(100deg,#bd8219,#299bd0,#9278ad);background-clip:text;color:transparent}.intro{text-align:center;color:var(--muted);font-size:14px;line-height:1.8;max-width:360px;margin:0 auto 32px}
+.panel{background:rgba(255,255,255,.86);border:1px solid rgba(226,231,238,.9);border-radius:28px;padding:25px 20px;box-shadow:0 20px 55px rgba(30,45,70,.08);backdrop-filter:blur(12px)}
+.panel h2{text-align:center;font:400 29px "Instrument Serif",serif;margin:0 0 7px}.hint{text-align:center;color:var(--muted);font-size:12px;margin:0 0 23px}
+.durations{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.duration{border:1px solid var(--line);border-radius:17px;background:#fff;padding:15px 4px;color:var(--ink);cursor:pointer;transition:.18s}.duration strong{display:block;font:400 29px "Instrument Serif",serif}.duration span{font-size:10px;color:var(--muted)}.duration[aria-pressed=true]{background:linear-gradient(145deg,rgba(85,191,249,.15),rgba(189,172,207,.18));border-color:#80c9ed;box-shadow:inset 0 0 0 1px #80c9ed}
+.primary{width:100%;border:0;border-radius:999px;padding:16px 20px;margin-top:20px;background:linear-gradient(105deg,var(--yellow),var(--cyan) 58%,var(--lilac));color:#172033;font-weight:700;font-size:13px;letter-spacing:.04em;cursor:pointer;box-shadow:0 10px 22px rgba(74,145,184,.17)}.primary:active{transform:scale(.99)}
+.session{display:none;text-align:center}.session.active{display:block}.chooser.hidden{display:none}.timer-ring{width:218px;height:218px;margin:23px auto 20px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--cyan) var(--progress,100%),#edf0f4 0);position:relative}.timer-ring:before{content:"";position:absolute;inset:10px;background:#fff;border-radius:50%}.time{position:relative;font:400 54px "Instrument Serif",serif;font-variant-numeric:tabular-nums}.session-title{font:400 31px "Instrument Serif",serif;margin:0 0 8px}.session-copy{color:var(--muted);font-size:13px;line-height:1.8;max-width:300px;margin:0 auto}.session-actions{display:flex;gap:10px}.secondary{flex:1;border:1px solid var(--line);background:#fff;border-radius:999px;padding:13px;color:var(--ink);font-weight:600;font-size:12px;margin-top:12px;cursor:pointer}
+.done-mark{width:88px;height:88px;margin:25px auto 18px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,rgba(243,166,13,.25),rgba(85,191,249,.25),rgba(189,172,207,.35));font-size:34px}
+.install{display:none;margin:0 0 18px;padding:15px 16px;border:1px solid #dce8ee;background:rgba(255,255,255,.76);border-radius:17px;font-size:12px;line-height:1.7;color:#586578}.install.show{display:block}.install strong{color:var(--ink)}.install button{border:0;background:none;color:#267ca7;font-weight:700;padding:0;cursor:pointer;text-decoration:underline}
+.footer{text-align:center;padding:18px 0 5px;color:#8992a0;font-size:10px;line-height:1.8}.footer a{color:inherit}
+.breath{font:italic 23px "Instrument Serif",serif;color:#6b8da2;margin:15px 0 0}
+@media(min-height:800px){main{padding-top:55px;padding-bottom:65px}}
+@media(prefers-reduced-motion:no-preference){.timer-ring{transition:background 1s linear}.mark{box-shadow:0 5px 15px rgba(85,191,249,.2)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top"><div class="brand"><span class="mark">✳</span><span>PAUSE <span style="font-weight:500;color:#9299a5">BY PURE HARMONY</span></span></div><small id="connection">A moment for yourself</small></header>
+<div class="install" id="installTip"><strong>Install Pause on your iPhone</strong><br>Tap the Share button in Safari, then choose <strong>Add to Home Screen</strong>. Open Pause from your Home Screen next time.</div>
+<main>
+<section class="chooser" id="chooser">
+<div class="eyebrow">A little space, just for you</div>
+<h1 class="headline">Make room for<br><em>the moment.</em></h1>
+<p class="intro">Step away from the scroll. Give your attention somewhere else for a little while. No pressure to do anything extraordinary.</p>
+<div class="panel">
+<h2>How long would you like?</h2><p class="hint">Choose a time that feels manageable.</p>
+<div class="durations" role="group" aria-label="Choose pause duration">
+<button class="duration" data-min="10" aria-pressed="true"><strong>10</strong><span>MINUTES</span></button>
+<button class="duration" data-min="20" aria-pressed="false"><strong>20</strong><span>MINUTES</span></button>
+<button class="duration" data-min="30" aria-pressed="false"><strong>30</strong><span>MINUTES</span></button>
+</div>
+<button class="primary" id="start">START MY PAUSE</button>
+</div>
+</section>
+<section class="session" id="session" aria-live="polite">
+<div class="eyebrow">This time is yours</div><h2 class="session-title">Stay with this moment.</h2>
+<p class="session-copy">Put your phone down if you can. Let the next few minutes belong to something beyond the screen.</p>
+<div class="timer-ring" id="ring"><div class="time" id="time">10:00</div></div>
+<p class="session-copy" id="sessionHint">Take a slow breath in. And gently breathe out.</p>
+<div class="breath" id="breath">You don't have to be anywhere else.</div>
+<div class="session-actions"><button class="secondary" id="end">End pause</button></div>
+</section>
+<section class="session" id="complete">
+<div class="eyebrow">A moment well spent</div><div class="done-mark">✳</div>
+<h2 class="session-title">You made space.</h2><p class="session-copy">Your pause is complete. Take a second to notice how you feel before moving on.</p>
+<button class="primary" id="again">TAKE ANOTHER PAUSE</button>
+</section>
+</main>
+<footer class="footer">A small digital-wellbeing tool from <strong>Pure Harmony</strong><br><a href="../">Learn more about Pause</a> · <a href="../../">Pure Harmony</a></footer>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let selected=10,deadline=0,totalSeconds=600,interval=null;
+const prompts=["You don't have to be anywhere else.","Notice the room around you.","Let your shoulders soften.","Give your mind a little quiet.","One breath at a time."];
+document.querySelectorAll(".duration").forEach(btn=>btn.addEventListener("click",()=>{selected=Number(btn.dataset.min);document.querySelectorAll(".duration").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));}));
+function show(which){["chooser","session","complete"].forEach(id=>$(id).classList.toggle("active",id===which));$("chooser").classList.toggle("hidden",which!=="chooser");}
+function fmt(sec){return Math.floor(sec/60).toString().padStart(2,"0")+":"+Math.floor(sec%60).toString().padStart(2,"0")}
+function tick(){const left=Math.max(0,Math.ceil((deadline-Date.now())/1000));$("time").textContent=fmt(left);$("ring").style.setProperty("--progress",Math.max(0,left/totalSeconds*100)+"%");$("breath").textContent=prompts[Math.floor((totalSeconds-left)/150)%prompts.length];if(left<=0){clearInterval(interval);interval=null;localStorage.removeItem("pauseDeadline");show("complete");}}
+function start(){totalSeconds=selected*60;deadline=Date.now()+totalSeconds*1000;localStorage.setItem("pauseDeadline",String(deadline));localStorage.setItem("pauseDuration",String(totalSeconds));show("session");tick();if(interval)clearInterval(interval);interval=setInterval(tick,1000);}
+function stop(){if(interval)clearInterval(interval);interval=null;localStorage.removeItem("pauseDeadline");localStorage.removeItem("pauseDuration");}
+$("start").addEventListener("click",start);$("end").addEventListener("click",()=>{stop();show("chooser")});$("again").addEventListener("click",()=>{show("chooser")});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&deadline)tick()});
+const saved=Number(localStorage.getItem("pauseDeadline")||0);if(saved>Date.now()){deadline=saved;totalSeconds=Number(localStorage.getItem("pauseDuration")||600);show("session");tick();interval=setInterval(tick,1000)}else{stop();show("chooser")}
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.MSStream;const standalone=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+if(isIOS&&!standalone)$("installTip").classList.add("show");
+if(!navigator.onLine)$("connection").textContent="Offline ready";window.addEventListener("offline",()=>$("connection").textContent="Offline ready");window.addEventListener("online",()=>$("connection").textContent="A moment for yourself");
+</script>
+</body>
+</html>
