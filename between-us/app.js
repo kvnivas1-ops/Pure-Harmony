@@ -19,7 +19,7 @@ async function renderClient(){show("client-view");$("logout").classList.remove("
 const {data:consents}=await sb.from("therapist_consents").select("user_id").eq("relationship_id",relationship.id).eq("accepted",true);
 const {data:members}=await sb.from("relationship_members").select("user_id,member_role").eq("relationship_id",relationship.id);
 const myConsent=consents?.some(c=>c.user_id===user.id), both=members?.length===2&&members.every(m=>consents?.some(c=>c.user_id===m.user_id));
-$("consent-gate").classList.toggle("hidden",!!myConsent);$("start-panel").classList.toggle("hidden",!both);$("shared-panel").classList.toggle("hidden",!both);
+$("consent-gate").classList.toggle("hidden",!!myConsent);$("start-panel").classList.toggle("hidden",!myConsent);$("start-panel").children[0].classList.toggle("hidden",!both);$("shared-panel").classList.toggle("hidden",!both);
 $("status-pill").textContent=both?"Therapist consent complete":myConsent?"Waiting for your partner":"Consent required";
 $("client-subtitle").textContent=both?"Your private conversation stays yours. Shared conversations are visible to both partners.":"Both partners must accept therapist review before AI conversations can begin.";
 $("accept-consent").onclick=async()=>{if(!$("client-consent").checked){alert("Please confirm your consent.");return;}const {error}=await sb.from("therapist_consents").insert({relationship_id:relationship.id,user_id:user.id,consent_version:"2026-12-10-v1",accepted:true});if(error){alert(error.message);return;}await renderClient();};
