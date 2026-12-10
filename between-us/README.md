@@ -1,43 +1,45 @@
 # Between Us — Pure Harmony
 
-A static client + therapist-facing MVP at `/between-us/`, backed by Supabase.
+Couples app at https://pureharmony.in/between-us/ (static, GitHub Pages) backed by Supabase project `erzsszeiijuzrnzxckge`.
 
-## Deployed pieces
+## How it works
 
-- Static app: `index.html`, `styles.css`, `app.js`
-- Supabase Edge Functions:
-  - `between-us-chat` — consent-gated AI conversation, scoped memory retrieval, memory summarisation
-  - `between-us-invitations` — single-use, seven-day partner invitations
-- Database: relationship spaces, memberships, therapist consent, conversations, messages, scoped memories, invitations, subscriptions and audit log.
-- RLS is enabled on every public table. Private memory is server-only.
+1. **Sign up** — name, email, password, therapist-review consent. Supabase emails a confirmation link that lands back on `/between-us/` already signed in, and the person's space is created automatically.
+2. **Share your side** — each partner has a private AI conversation from day one. They don't have to wait for the other person.
+3. **Invite your partner** — one-time link (14 days), shareable by copy, WhatsApp, email or the phone's share sheet. Only the newest link works.
+4. **Partner joins** — opening the link shows who invited them, defaults to Create account, and the invite survives the confirmation email (even on another device). If the partner had already started a solo space, their private history is merged into the couple's space.
+5. **Together** — a shared conversation both partners can read. The AI uses both sides' context but never reveals what either said privately.
+6. **Therapist** — Ashwini sees every space where all current members have consented: both private conversations and the shared one. Each time she opens a couple it's written to the audit log.
 
-## Required configuration before testing AI
+## Supabase pieces
 
-Add `OPENAI_API_KEY` in Supabase Dashboard → Edge Functions → Secrets.
+- Edge functions (source in `supabase/functions/`):
+  - `between-us-invitations` — `peek` (public), `create`, `redeem`. Deployed with `verify_jwt = false`; authenticates itself.
+  - `between-us-create-space` — creates the space and records consent.
+  - `between-us-chat` — AI replies, scoped memory, `plan` status, paywall hook.
+- SQL functions: `bu_create_space`, `bu_redeem_invite` (server only, transactional), `bu_space_summary` (dashboard counts, no content), `bu_therapist_overview` (therapist only).
+- One space per person, one shared conversation per space, RLS on every table.
 
-The chat function currently uses:
-- `gpt-6-luna` through the OpenAI Responses API for conversation and memory summaries
-- `text-embedding-3-small` for 1536-dimensional embeddings
-- `store: false` on Responses API requests
+## Settings that live in the Supabase dashboard
 
-Do not put the OpenAI key or Supabase secret/service-role key in browser code.
+- **Auth → URL Configuration**: Site URL `https://pureharmony.in/between-us/`, Redirect URLs `https://pureharmony.in/between-us/**`. Without this, confirmation emails go to `localhost:3000`.
+- **Edge Functions → Secrets**: `OPENAI_API_KEY` (required). Optional `BETWEEN_US_MODEL` (default `gpt-6-luna`), `BETWEEN_US_BILLING_ENABLED=true` to turn on the paywall.
+- **Auth → SMTP**: add a custom SMTP sender before inviting real couples; Supabase's built-in sender is heavily rate-limited.
 
 ## Therapist account
 
-1. Ashwini creates an account through the app's Create account flow.
-2. In Supabase Auth user management, assign `app_metadata.role = therapist` to that user.
-3. Sign out and sign back in so the refreshed JWT contains the role.
-4. The therapist dashboard will then appear.
+After Ashwini signs up and confirms her email, run in the SQL editor:
 
-Never set the therapist role in user-editable metadata.
+```sql
+update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"therapist"}' where email = 'ASHWINI_EMAIL';
+```
 
-## Current scope / not yet wired
+She then signs out and back in. Never put the role in user-editable metadata.
 
-- Razorpay subscription checkout and verified webhooks are not yet connected. The subscriptions table is present, but this is not yet a paid production flow.
-- Therapist account provisioning is manual pending Ashwini's login email.
-- Password reset, deletion/export workflows, formal clinical safety escalation, and production privacy/legal review remain launch requirements.
-- The current app is an MVP scaffold, not a clinically validated therapy product.
+## Pricing (not live yet)
 
-## Important privacy note
+Free during beta. The planned model is a 30-day pass per couple (₹499, `subscriptions` table), no auto-renew: sharing is always free, AI replies need a pass once both partners are linked, and history is kept between passes. Razorpay checkout + a verified webhook that sets `subscriptions.status = 'active'` and `current_period_end` still need to be built; then set `BETWEEN_US_BILLING_ENABLED=true`.
 
-Both partners must join and accept the therapist-review consent before the AI chat endpoint responds. The therapist can read both partners' individual conversations only when both consent records exist. The AI can retrieve each partner's private memory and shared memory to inform responses, but its prompt instructs it not to disclose or attribute private statements to the other partner. This needs adversarial privacy testing before real users are onboarded.
+## Still to do before a public launch
+
+Razorpay, custom SMTP, data export/deletion, clinical safety escalation, privacy/legal review, adversarial privacy testing of the shared-conversation prompt.
