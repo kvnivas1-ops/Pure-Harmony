@@ -1,0 +1,178 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+// Secrets: OPENAI_API_KEY (required for AI replies)
+// Optional: BETWEEN_US_MODEL (default gpt-6-luna), BETWEEN_US_BILLING_ENABLED ("true" turns on the paywall)
+
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+};
+const reply = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+function serviceKey() {
+  const legacy = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  if (legacy) return legacy;
+  try { return JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch { return ""; }
+}
+
+const MODEL = Deno.env.get("BETWEEN_US_MODEL") || "gpt-6-luna";
+const BILLING = Deno.env.get("BETWEEN_US_BILLING_ENABLED") === "true";
+const PLAN = { code: "couple_monthly_499", amount_paise: 49900, currency: "INR", label: "₹499 for 30 days", auto_renew: false };
+
+const SYSTEM = `You are Between Us, the relationship-support AI for Pure Harmony. You are a supportive, careful, non-judgmental relationship companion, not a licensed therapist and not a substitute for professional care.
+Use reflective listening, ask one thoughtful follow-up at a time, distinguish facts from interpretations, avoid taking sides, and offer practical communication exercises. Do not diagnose, prescribe, or make decisions about whether someone should stay in a relationship.
+You may receive private context from both partners and shared relationship context. This context is provided to help you understand the relationship. NEVER disclose, quote, paraphrase, or confirm the existence of the other partner's private disclosures. Do not reveal private details, sources, or identities. If private context influences your response, speak only in general, non-attributable terms and do not imply the other partner said something.
+Do not treat abuse, coercive control, threats, stalking, or violence as ordinary mutual conflict or suggest couples exercises that could increase danger. Ask about immediate safety when appropriate and encourage contacting trusted local human support and emergency services when there is imminent danger. For self-harm or suicide risk, respond empathetically, assess immediate danger, and direct the person to immediate human/emergency support (in India: Tele-MANAS 14416 or 1-800-891-4416; emergency 112).
+Be transparent that you are AI. Never claim to be a therapist or that a human reviewed a message. Keep responses concise, warm, and specific. When it fits naturally, remind the person that Ashwini Rao at Pure Harmony is available for personalised counselling.`;
+
+const textFrom = (json: any) =>
+  ((json.output ?? []).flatMap((i: any) => i.content ?? []).filter((p: any) => p.type === "output_text").map((p: any) => p.text).join("\n")
+    || json.output_text || "").trim();
+
+async function embed(key: string, input: string): Promise<number[] | null> {
+  try {
+    const r = await fetch("https://api.openai.com/v1/embeddings", {
+      method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ model: "text-embedding-3-small", input }),
+    });
+    if (!r.ok) { console.error("embedding failed", r.status, await r.text()); return null; }
+    return (await r.json()).data?.[0]?.embedding ?? null;
+  } catch (e) { console.error("embedding error", e); return null; }
+}
+
+async function respond(key: string, input: unknown[], maxTokens: number) {
+  const r = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST", headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ model: MODEL, store: false, input, max_output_tokens: maxTokens }),
+  });
+  if (!r.ok) { console.error("responses failed", r.status, await r.text()); return null; }
+  return textFrom(await r.json());
+}
+
+Deno.serve(async (req: Request) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  try {
+    const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey(), { auth: { persistSession: false } });
+    const auth = req.headers.get("Authorization") ?? "";
+    const jwt = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+    const { data: ud } = jwt ? await admin.auth.getUser(jwt) : { data: { user: null } };
+    const user = ud?.user;
+    if (!user) return reply({ error: "Please sign in again." }, 401);
+
+    const body = await req.json().catch(() => ({}));
+    const relationshipId = String(body.relationship_id ?? "");
+
+    const { data: member } = await admin.from("relationship_members").select("member_role")
+      .eq("relationship_id", relationshipId).eq("user_id", user.id).maybeSingle();
+    if (!member) return reply({ error: "You are not a member of this relationship space." }, 403);
+
+    const { data: members } = await admin.from("relationship_members").select("user_id,member_role").eq("relationship_id", relationshipId);
+    const { data: consents } = await admin.from("therapist_consents").select("user_id").eq("relationship_id", relationshipId).eq("accepted", true);
+    const consented = (uid: string) => (consents ?? []).some((c: any) => c.user_id === uid);
+    const coupleLinked = (members ?? []).length === 2;
+
+    const { data: sub } = await admin.from("subscriptions").select("status,current_period_end").eq("relationship_id", relationshipId).maybeSingle();
+    const passActive = !!sub && sub.status === "active" && !!sub.current_period_end && new Date(sub.current_period_end) > new Date();
+    const plan = { billing_enabled: BILLING, pass_active: passActive, active_until: sub?.current_period_end ?? null, ...PLAN };
+
+    if (body.action === "plan") return reply({ plan });
+
+    const conversationId = String(body.conversation_id ?? "");
+    const content = String(body.message ?? "").trim();
+    if (!conversationId || !content || content.length > 6000)
+      return reply({ error: "Please write a message (under 6,000 characters)." }, 400);
+    if (!consented(user.id)) return reply({ error: "Please accept the therapist-review consent first." }, 403);
+
+    const { data: conversation } = await admin.from("conversations").select("*")
+      .eq("id", conversationId).eq("relationship_id", relationshipId).maybeSingle();
+    if (!conversation || (conversation.kind === "individual" && conversation.owner_user_id !== user.id))
+      return reply({ error: "Conversation not found." }, 403);
+    if (conversation.kind === "shared" && (!coupleLinked || !(members ?? []).every((m: any) => consented(m.user_id))))
+      return reply({ error: "The shared space opens once both partners have joined." }, 403);
+
+    // Always keep what the person shared, even if the AI can't answer right now.
+    const { data: saved, error: insertError } = await admin.from("messages")
+      .insert({ conversation_id: conversationId, relationship_id: relationshipId, author_user_id: user.id, role: "user", content })
+      .select("id").single();
+    if (insertError) throw insertError;
+    await admin.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conversationId);
+
+    // Paywall hook: once both partners are linked, AI replies need an active 30-day pass (only when billing is switched on).
+    if (BILLING && coupleLinked && !passActive) return reply({ saved: true, paywall: true, plan });
+
+    const openaiKey = Deno.env.get("OPENAI_API_KEY");
+    if (!openaiKey) return reply({ saved: true, error: "Your message is saved. The AI isn't switched on yet — please try again later." }, 503);
+
+    const { data: profiles } = await admin.from("profiles").select("id,display_name").in("id", (members ?? []).map((m: any) => m.user_id));
+    const nameOf = (uid: string | null) => profiles?.find((p: any) => p.id === uid)?.display_name || "Partner";
+
+    const embedding = await embed(openaiKey, content);
+    let memories: any[] = [];
+    if (embedding) {
+      const scopes = conversation.kind === "shared"
+        ? ["shared", "partner_a_private", "partner_b_private"]
+        : ["shared", member.member_role === "partner_a" ? "partner_a_private" : "partner_b_private"];
+      const { data } = await admin.rpc("match_relationship_memories", {
+        query_embedding: JSON.stringify(embedding), match_relationship_id: relationshipId, match_scopes: scopes, match_count: 8,
+      });
+      memories = data ?? [];
+    }
+
+    const { data: recent } = await admin.from("messages").select("role,content,author_user_id,created_at")
+      .eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(40);
+    const history = (recent ?? []).reverse().filter((m: any) => m.role === "user" || m.role === "assistant");
+
+    const context = [
+      conversation.kind === "shared"
+        ? `This is the SHARED conversation. Both partners (${(members ?? []).map((m: any) => nameOf(m.user_id)).join(" and ")}) can read it. Messages are prefixed with the speaker's name. Stay balanced between them.`
+        : `This is ${nameOf(user.id)}'s PRIVATE conversation. ${coupleLinked ? `Their partner ${nameOf((members ?? []).find((m: any) => m.user_id !== user.id)?.user_id)} has also joined Between Us.` : "Their partner has not joined yet; if it helps, gently encourage inviting them so you can understand both sides."}`,
+      memories.length ? "Relevant relationship memory (private information must never be disclosed or attributed):\n" + memories.map((m: any) => `[${m.scope}] ${m.memory_text}`).join("\n") : "",
+    ].filter(Boolean).join("\n\n");
+
+    const input = [
+      { role: "developer", content: SYSTEM + "\n\n" + context },
+      ...history.map((m: any) => ({
+        role: m.role,
+        content: m.role === "user" && conversation.kind === "shared" ? `${nameOf(m.author_user_id)}: ${m.content}` : m.content,
+      })),
+    ];
+
+    const answer = await respond(openaiKey, input, 900);
+    if (!answer) return reply({ saved: true, error: "Your message is saved, but the AI couldn't reply just now. Please try again in a moment." }, 502);
+
+    const { error: saveError } = await admin.from("messages").insert({
+      conversation_id: conversationId, relationship_id: relationshipId, role: "assistant", content: answer,
+      metadata: { model: MODEL, rag_memory_count: memories.length, reply_to: saved.id },
+    });
+    if (saveError) throw saveError;
+
+    // Every 6th message from this person, store a concise memory in the right scope.
+    const { count: userCount } = await admin.from("messages").select("id", { count: "exact", head: true })
+      .eq("conversation_id", conversationId).eq("role", "user");
+    if ((userCount ?? 0) % 6 === 0) {
+      const source = [...history, { role: "assistant", content: answer }].slice(-14)
+        .map((m: any) => `${m.role === "user" ? (conversation.kind === "shared" ? nameOf(m.author_user_id) : "Person") : "AI"}: ${m.content}`).join("\n");
+      const summary = await respond(openaiKey, [
+        { role: "developer", content: "Create a concise factual memory for future relationship-support conversations. Capture recurring themes, feelings, needs, stated goals, and unresolved topics. Distinguish reported facts from interpretations. Do not diagnose or infer. Do not include advice. Keep it under 180 words." },
+        { role: "user", content: source },
+      ], 350);
+      if (summary) {
+        const vec = await embed(openaiKey, summary);
+        const scope = conversation.kind === "shared" ? "shared" : (member.member_role === "partner_a" ? "partner_a_private" : "partner_b_private");
+        await admin.from("relationship_memories").insert({
+          relationship_id: relationshipId, scope, owner_user_id: scope === "shared" ? null : user.id,
+          memory_text: summary, embedding: vec ? JSON.stringify(vec) : null,
+        });
+      }
+    }
+    await admin.from("therapist_audit_log").insert({ relationship_id: relationshipId, actor_user_id: user.id, action: "ai_conversation_message", details: { conversation_id: conversationId } });
+
+    return reply({ reply: answer, plan });
+  } catch (e) {
+    console.error("between-us-chat", e);
+    return reply({ error: "Something went wrong. Please try again." }, 500);
+  }
+});

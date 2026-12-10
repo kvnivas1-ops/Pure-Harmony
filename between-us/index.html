@@ -1,13 +1,163 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f2ea"><title>Between Us | Pure Harmony</title><link rel="stylesheet" href="./styles.css"><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head>
-<body><div class="shell"><header class="topbar"><a class="brand" href="#"><span class="brand-mark">ph</span><span>PURE HARMONY <small>RELATIONSHIP CARE</small></span></a><div class="top-actions"><span id="session-label"></span><button id="logout" class="text-btn hidden">Sign out</button></div></header>
-<main>
-<section id="auth-view" class="auth-layout"><div class="intro"><p class="eyebrow">A little more understanding</p><h1>Make space for<br><em>both sides.</em></h1><p class="lead">A thoughtful AI relationship companion, with real therapist review from Pure Harmony.</p><div class="trust"><span>Private partner spaces</span><span>Shared relationship context</span><span>Human therapist oversight</span></div></div>
-<div class="auth-card"><div class="tabs"><button class="tab active" data-tab="login">Sign in</button><button class="tab" data-tab="signup">Create account</button></div><form id="auth-form"><label>Your name<input id="name" autocomplete="name" placeholder="Name" class="signup-only hidden"></label><label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label><label>Password<input id="password" type="password" required minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label><label class="consent-box signup-only hidden"><input id="consent" type="checkbox"><span>I understand this is an AI support service, not therapy. I explicitly consent to my individual conversations being reviewed by Ashwini Rao, Pure Harmony's therapist, as part of the service. My partner will not see my private conversations. I understand the limits of confidentiality and can contact support about my data.</span></label><button class="primary full" id="auth-submit">Sign in</button><p id="auth-message" class="notice"></p></form><p class="micro">By continuing, you agree to the service terms and privacy notice. Do not use this service for emergencies or immediate safety concerns.</p></div></section>
-<section id="client-view" class="hidden"><div class="welcome-row"><div><p class="eyebrow">YOUR RELATIONSHIP SPACE</p><h1 id="client-title">A space to understand each other.</h1><p class="muted" id="client-subtitle">Start with your own perspective. Your partner can join when you're ready.</p></div><span class="pill" id="status-pill">Getting started</span></div><div id="consent-gate" class="panel hidden"><h2>Therapist review is part of this service</h2><p>Before conversations begin, both partners must explicitly agree that Ashwini Rao, Pure Harmony's therapist, can review their individual and shared conversations. Your partner cannot read your private conversations. Your consent is required to continue.</p><label class="checkline"><input type="checkbox" id="client-consent"><span>I consent to therapist review of my conversations as described above.</span></label><button id="accept-consent" class="primary">I agree and continue</button></div>
-<div id="start-panel" class="grid-two"><div class="panel"><p class="eyebrow">YOUR PRIVATE SPACE</p><h2>Start with your side</h2><p class="muted">Talk through what's been happening. The AI will listen, ask thoughtful follow-up questions and build context over time.</p><button id="start-private" class="primary">Open my conversation</button></div><div class="panel invite-panel"><p class="eyebrow">TWO PERSPECTIVES</p><h2>Invite your partner</h2><p class="muted">Your partner gets their own private conversation. The shared space helps the AI understand both perspectives.</p><button id="invite-partner" class="secondary">Create private invite link</button><div id="invite-output" class="invite-output hidden"></div></div></div>
-<div id="conversation-panel" class="panel hidden"><div class="conversation-head"><div><p class="eyebrow">BETWEEN US AI</p><h2 id="conversation-title">Your conversation</h2></div><button id="back-home" class="text-btn">Back</button></div><div id="chat-log" class="chat-log"></div><form id="chat-form" class="chat-form"><textarea id="chat-input" rows="2" maxlength="6000" placeholder="Tell me what's on your mind..." required></textarea><button class="primary">Send</button></form><p class="disclaimer">AI guidance can be incomplete or wrong. This is not a substitute for professional counselling. Ashwini Rao and the Pure Harmony team provide human therapist review as described in your consent.</p></div>
-<div id="shared-panel" class="panel hidden"><p class="eyebrow">SHARED SPACE</p><h2>Talk about something together</h2><p class="muted">A guided conversation both partners can access.</p><button id="start-shared" class="secondary">Open shared conversation</button></div>
-</section>
-<section id="admin-view" class="hidden"><div class="welcome-row"><div><p class="eyebrow">PURE HARMONY · THERAPIST WORKSPACE</p><h1>Good to see you, Ashwini.</h1><p class="muted">Review couples, conversations and follow-up needs.</p></div><span class="pill">Therapist access</span></div><div class="stats"><div class="stat"><span>Relationship spaces</span><strong id="stat-couples">0</strong></div><div class="stat"><span>Awaiting partner / consent</span><strong id="stat-pending">0</strong></div><div class="stat"><span>Active spaces</span><strong id="stat-active">0</strong></div></div><div class="admin-layout"><aside class="panel"><div class="section-head"><h2>Couples</h2><button id="refresh-admin" class="text-btn">Refresh</button></div><div id="couple-list" class="couple-list"></div></aside><div class="panel admin-detail"><div id="admin-empty"><p class="eyebrow">THERAPIST REVIEW</p><h2>Select a relationship</h2><p class="muted">Only relationships where both partners have consented to therapist review will appear here.</p></div><div id="admin-conversation" class="hidden"><div class="section-head"><div><p class="eyebrow">RELATIONSHIP REVIEW</p><h2 id="admin-couple-title">Couple</h2><p id="admin-couple-meta" class="muted"></p></div><span class="pill">Consent verified</span></div><div id="admin-threads"></div></div></div></div></section>
-</main><footer><span>PURE HARMONY</span><span>Thoughtful support. Human oversight.</span></footer></div><script src="./app.js"></script></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f2ea">
+<meta name="robots" content="noindex">
+<title>Between Us | Pure Harmony</title>
+<link rel="stylesheet" href="./styles.css?v=3">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="shell">
+  <header class="topbar">
+    <a class="brand" href="./"><span class="brand-mark">ph</span><span>PURE HARMONY <small>BETWEEN US</small></span></a>
+    <div class="top-actions"><span id="session-label"></span><button id="logout" class="text-btn hidden">Sign out</button></div>
+  </header>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <main>
+    <!-- Loading -->
+    <section id="boot-view" class="center-view"><div class="spinner" id="boot-spinner"></div><p class="muted" id="boot-msg">Opening Between Us…</p><button class="secondary hidden" id="boot-retry" type="button">Try again</button></section>
+
+    <!-- Sign in / create account / forgot password -->
+    <section id="auth-view" class="auth-layout hidden">
+      <div class="intro">
+        <p class="eyebrow">A little more understanding</p>
+        <h1>Make space for<br><em>both sides.</em></h1>
+        <p class="lead">Each of you shares your side privately with a thoughtful AI companion. Then you talk it through together, with counsellor Ashwini Rao from Pure Harmony looking over the conversations.</p>
+        <div class="trust"><span>Your own private space</span><span>A shared space for the two of you</span><span>Real therapist oversight</span></div>
+      </div>
+      <div class="auth-card">
+        <div id="invite-banner" class="invite-banner hidden"></div>
+        <div class="tabs" id="auth-tabs">
+          <button class="tab active" data-mode="login" type="button">Sign in</button>
+          <button class="tab" data-mode="signup" type="button">Create account</button>
+        </div>
+        <h2 id="forgot-title" class="card-title hidden">Reset your password</h2>
+        <form id="auth-form" novalidate>
+          <label class="signup-only hidden">Your first name<input id="name" autocomplete="given-name" placeholder="What should we call you?"></label>
+          <label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
+          <label class="pw-field">Password<input id="password" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
+          <label class="consent-box signup-only hidden"><input id="consent" type="checkbox"><span>I understand Between Us is an AI support service, not therapy. I consent to my conversations being reviewed by Ashwini Rao, Pure Harmony's therapist. My partner won't see my private conversation.</span></label>
+          <button class="primary full" id="auth-submit" type="submit">Sign in</button>
+          <p id="auth-message" class="notice" role="alert"></p>
+          <p class="switch-row"><button type="button" class="text-btn" id="forgot-link">Forgot password?</button><button type="button" class="text-btn hidden" id="back-to-login">Back to sign in</button></p>
+        </form>
+        <p class="micro">Not for emergencies. If you or someone else is in danger, call 112. For mental-health support in India, call Tele-MANAS on 14416.</p>
+      </div>
+    </section>
+
+    <!-- After sign-up -->
+    <section id="check-email-view" class="center-view hidden">
+      <div class="panel narrow">
+        <p class="eyebrow">ONE LAST STEP</p>
+        <h2>Check your inbox</h2>
+        <p class="muted">We sent a confirmation link to <strong id="check-email-address"></strong>. Tap it and you'll land straight in your space — on any device.</p>
+        <p class="muted small">Can't find it? Look in spam or promotions. It comes from Supabase Auth.</p>
+        <div class="row-actions"><button class="secondary" id="resend-email" type="button">Resend email</button><button class="text-btn" id="check-email-back" type="button">Use a different email</button></div>
+        <p id="check-email-message" class="notice"></p>
+      </div>
+    </section>
+
+    <!-- Password recovery -->
+    <section id="reset-view" class="center-view hidden">
+      <div class="panel narrow">
+        <p class="eyebrow">ACCOUNT</p>
+        <h2>Choose a new password</h2>
+        <form id="reset-form"><label>New password<input id="new-password" type="password" minlength="8" required autocomplete="new-password"></label><button class="primary full">Save password</button><p id="reset-message" class="notice"></p></form>
+      </div>
+    </section>
+
+    <!-- Consent (first sign-in without consent on record) -->
+    <section id="consent-view" class="center-view hidden">
+      <div class="panel narrow">
+        <p class="eyebrow">BEFORE WE BEGIN</p>
+        <h2>Therapist review is part of Between Us</h2>
+        <p class="muted">Ashwini Rao, Pure Harmony's therapist, can review your private and shared conversations so a real person keeps an eye on how things are going. Your partner can never read your private conversation.</p>
+        <label class="checkline"><input type="checkbox" id="client-consent"><span>I consent to therapist review of my conversations as described above.</span></label>
+        <button id="accept-consent" class="primary" type="button">I agree, continue</button>
+        <p id="consent-message" class="notice"></p>
+      </div>
+    </section>
+
+    <!-- Couple dashboard -->
+    <section id="client-view" class="hidden">
+      <div class="welcome-row">
+        <div><p class="eyebrow">YOUR RELATIONSHIP SPACE</p><h1 id="client-title">Hi there.</h1><p class="muted" id="client-subtitle"></p></div>
+        <span class="pill" id="status-pill"></span>
+      </div>
+
+      <ol class="steps" id="steps"></ol>
+
+      <div class="cards">
+        <article class="panel card" id="card-private">
+          <p class="eyebrow">YOUR PRIVATE SPACE</p>
+          <h2>Share your side</h2>
+          <p class="muted" id="private-copy">Talk through what's been happening. The AI listens, asks gentle follow-up questions and remembers context over time. Only you (and Ashwini) can see this.</p>
+          <button id="open-private" class="primary" type="button">Open my conversation</button>
+        </article>
+
+        <article class="panel card" id="card-partner">
+          <p class="eyebrow">YOUR PARTNER</p>
+          <div id="partner-body"></div>
+        </article>
+
+        <article class="panel card" id="card-shared">
+          <p class="eyebrow">TOGETHER</p>
+          <h2>Talk it through together</h2>
+          <p class="muted" id="shared-copy"></p>
+          <button id="open-shared" class="secondary" type="button">Open shared conversation</button>
+        </article>
+      </div>
+
+      <div class="panel plan" id="plan-card"></div>
+    </section>
+
+    <!-- Conversation -->
+    <section id="conversation-view" class="hidden">
+      <div class="panel conversation">
+        <div class="conversation-head">
+          <div><p class="eyebrow" id="conversation-eyebrow">BETWEEN US AI</p><h2 id="conversation-title">Your conversation</h2><p class="muted small" id="conversation-note"></p></div>
+          <button id="back-home" class="text-btn" type="button">← Back</button>
+        </div>
+        <div id="chat-log" class="chat-log" aria-live="polite"></div>
+        <div id="paywall" class="paywall hidden"></div>
+        <form id="chat-form" class="chat-form">
+          <textarea id="chat-input" rows="2" maxlength="6000" placeholder="Tell me what's on your mind…" required></textarea>
+          <button class="primary" type="submit">Send</button>
+        </form>
+        <p class="disclaimer">Between Us is AI and can get things wrong. It isn't a substitute for counselling. Ashwini Rao at Pure Harmony reviews conversations as described in your consent. In an emergency call 112.</p>
+      </div>
+    </section>
+
+    <!-- Therapist workspace -->
+    <section id="admin-view" class="hidden">
+      <div class="welcome-row">
+        <div><p class="eyebrow">PURE HARMONY · THERAPIST WORKSPACE</p><h1 id="admin-hello">Good to see you.</h1><p class="muted">Couples appear here once every partner in the space has consented to your review.</p></div>
+        <span class="pill">Therapist access</span>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Spaces</span><strong id="stat-couples">0</strong></div>
+        <div class="stat"><span>Waiting for partner</span><strong id="stat-pending">0</strong></div>
+        <div class="stat"><span>Both partners in</span><strong id="stat-active">0</strong></div>
+      </div>
+      <div class="admin-layout">
+        <aside class="panel"><div class="section-head"><h2>Couples</h2><button id="refresh-admin" class="text-btn" type="button">Refresh</button></div><div id="couple-list" class="couple-list"></div></aside>
+        <div class="panel admin-detail">
+          <div id="admin-empty"><p class="eyebrow">THERAPIST REVIEW</p><h2>Select a couple</h2><p class="muted">You'll see each partner's private conversation and their shared conversation.</p></div>
+          <div id="admin-conversation" class="hidden">
+            <div class="section-head"><div><p class="eyebrow">RELATIONSHIP REVIEW</p><h2 id="admin-couple-title">Couple</h2><p id="admin-couple-meta" class="muted"></p></div><span class="pill">Consent verified</span></div>
+            <div id="admin-threads"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer><span>PURE HARMONY</span><span>Thoughtful support. Human oversight.</span></footer>
+</div>
+<script src="./app.js?v=3"></script>
+</body>
+</html>
