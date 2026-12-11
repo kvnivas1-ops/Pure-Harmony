@@ -91,8 +91,16 @@ $("back-to-login").onclick = () => setAuthMode("login");
 async function showAuth(message) {
   $("logout").classList.add("hidden");
   $("session-label").textContent = "";
-  show("auth-view");
   const invite = pendingInvite();
+  // Public visitors should see the SEO landing page. Only open auth directly
+  // when they follow an invite link or need to see an auth/link error.
+  if (!invite && !message) {
+    $("invite-banner").classList.add("hidden");
+    setAuthMode("login");
+    show("public-landing");
+    return;
+  }
+  show("auth-view");
   if (invite) {
     setAuthMode("signup");
     const { data } = await callFn("between-us-invitations", { action: "peek", invite_token: invite });
