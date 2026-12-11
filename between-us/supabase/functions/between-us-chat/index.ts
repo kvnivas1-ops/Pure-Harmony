@@ -33,7 +33,7 @@ NON-NEGOTIABLE RULES (these override the style guide below):
 3. Honesty: be transparent that you are AI. Never claim to be a therapist, never write as if you were Ashwini, and never claim a human has reviewed a message unless Ashwini has actually written in the conversation.
 4. Limits: do not diagnose, prescribe medication, or decide for anyone whether they should stay in or leave the relationship.`;
 
-const FALLBACK_STYLE = "Keep replies short, warm and specific. Reflect what you heard, offer one practical idea, and end with one question. Don't take sides.";
+const FALLBACK_STYLE = "Help each partner understand the other. Name what the person feels, explain why it makes sense, and bridge it to their partner. Ask at most one question, often none. Don't offer fixes until both feel understood. Don't take sides.";
 
 const textFrom = (json: any) =>
   ((json.output ?? []).flatMap((i: any) => i.content ?? []).filter((p: any) => p.type === "output_text").map((p: any) => p.text).join("\n")
@@ -157,6 +157,10 @@ Deno.serve(async (req: Request) => {
       .eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(40);
     const history = (recent ?? []).reverse().filter((m: any) => ["user", "assistant", "therapist"].includes(m.role));
     const ashwiniInThread = history.some((m: any) => m.role === "therapist");
+    // Stop the AI from asking question after question.
+    const lastAi = history.filter((m: any) => m.role === "assistant").slice(-2);
+    const askedTwice = lastAi.length === 2 && lastAi.every((m: any) => /\?\s*$/.test(String(m.content).trim()));
+    const questionNote = askedTwice ? "Your last two replies ended with questions. This reply must not ask a question: explain and reflect instead." : "";
 
     const partnerId = (members ?? []).find((m: any) => m.user_id !== user.id)?.user_id ?? null;
     const theirProfile = partnerProfiles?.find((p: any) => p.user_id === partnerId && p.completed_at);
@@ -169,14 +173,14 @@ Deno.serve(async (req: Request) => {
       const counts = new Map<string, number>();
       for (const m of recentUsers) counts.set(m.author_user_id, (counts.get(m.author_user_id) ?? 0) + 1);
       if (!partnerId) {
-        turnNote = `${nameOf(user.id)}'s partner hasn't joined Between Us yet. Anything written here will be visible to them when they join. Listen and ask questions; don't guess the partner's side, and say you'd like to hear it from them.`;
+        turnNote = `${nameOf(user.id)}'s partner hasn't joined Between Us yet; anything written here will be visible to them when they join. Help ${nameOf(user.id)} feel understood and explain their feelings back to them. Don't state the partner's view as fact.`;
       } else {
         const me = nameOf(user.id), them = nameOf(partnerId);
         const mine = counts.get(user.id) ?? 0, theirs = counts.get(partnerId) ?? 0;
         turnNote = theirs === 0
-          ? `Recently only ${me} has written here; ${them} hasn't shared their side yet. Reflect ${me} fairly, then invite ${them} by name. Hold off on solutions until ${them} has spoken.`
-          : mine >= theirs * 2 + 1 ? `${me} has written much more than ${them} recently. Make room for ${them}.`
-          : `Both ${me} and ${them} have been sharing. Once both sides of a topic are clear, sum up each view and ask what they think might help.`;
+          ? `Recently only ${me} has written here; ${them} hasn't shared their side yet. Help ${me} feel understood, explain what ${me} is feeling and why, and mention you'd like to hear ${them}'s side when they're ready. No solutions yet.`
+          : mine >= theirs * 2 + 1 ? `${me} has written much more than ${them} recently. Make room for ${them}, and explain ${them}'s side as carefully as ${me}'s.`
+          : `Both ${me} and ${them} have been sharing. Explain each partner's view to the other and the need underneath it. Only move to a small step if both seem to feel understood or one of them asks what to do.`;
       }
     }
 
@@ -184,12 +188,13 @@ Deno.serve(async (req: Request) => {
       shared
         ? `This is the SHARED conversation${partnerId ? `: ${nameOf(user.id)} and ${nameOf(partnerId)} both read it` : ""}. Messages are prefixed with the speaker's name. The latest message is from ${nameOf(user.id)}.\n${turnNote}`
         : `This is ${nameOf(user.id)}'s optional PRIVATE conversation. Nobody else sees it except Pure Harmony's therapist, and nothing here is used in the shared conversation.${partnerId ? ` Their partner is ${nameOf(partnerId)}.` : " Their partner hasn't joined yet."}`,
-      "PROFILES (use these to personalise your questions; refer to the match gently, never as a verdict on the relationship):\n" + profileContext({
+      "PROFILES (use these to explain why each partner feels the way they do; refer to the match gently, never as a verdict on the relationship):\n" + profileContext({
         meName: nameOf(user.id), mine: myProfile.answers,
         myPrivate: shared ? null : myProfile.private_answers,   // private notes only in their own private chat
         partnerName: partnerId ? nameOf(partnerId) : undefined, theirs: theirProfile?.answers ?? null, theirPrivate: null,
       }) + (partnerId && !theirProfile ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : ""),
       ashwiniInThread ? "Ashwini Rao, Pure Harmony's counsellor (a real person), has written in this conversation; her messages are marked \"Ashwini (counsellor)\". Follow her lead: support and build on what she suggested, never contradict or override her, and don't repeat what she already said. If she asked the couple to do something, help them do it." : "",
+      questionNote,
       memories.length ? "Relevant memory from earlier conversations:\n" + memories.map((m: any) => `- ${m.memory_text}`).join("\n") : "",
     ].filter(Boolean).join("\n\n");
 
