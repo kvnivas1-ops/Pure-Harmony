@@ -26,7 +26,7 @@
 <link rel="preconnect" href="https://cdn.jsdelivr.net">
 <link rel="preload" as="image" href="img/ashwini-avatar.webp">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebPage", "@id": "https://pureharmony.in/between-us/#webpage", "url": "https://pureharmony.in/between-us/", "name": "AI Couple Therapist & AI Couple Therapy for Indian Couples | Between Us", "description": "Between Us is AI couple therapy for Indian couples: one shared chat for both partners, an AI couple therapist that hears both sides, and reviews by counselling psychologist Ashwini Rao.", "inLanguage": "en-IN", "isPartOf": {"@type": "WebSite", "name": "Pure Harmony", "url": "https://pureharmony.in/"}, "about": {"@id": "https://pureharmony.in/between-us/#app"}, "reviewedBy": {"@id": "https://pureharmony.in/ashwini-rao.html#person"}, "primaryImageOfPage": "https://pureharmony.in/between-us/img/og-between-us.png"}, {"@type": "SoftwareApplication", "@id": "https://pureharmony.in/between-us/#app", "name": "Between Us", "applicationCategory": "HealthApplication", "operatingSystem": "Web, Android, iOS (browser)", "url": "https://pureharmony.in/between-us/", "description": "AI couple therapy app for Indian couples with a shared chat for both partners and oversight by counselling psychologist Ashwini Rao.", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "INR", "description": "Free during beta"}, "publisher": {"@type": "Organization", "name": "Pure Harmony", "url": "https://pureharmony.in/", "logo": "https://pureharmony.in/between-us/img/logo-192.png"}}, {"@type": "Person", "@id": "https://pureharmony.in/ashwini-rao.html#person", "name": "Ashwini Rao", "jobTitle": "Counselling Psychologist", "description": "Counselling psychologist and founder of Pure Harmony, Chennai, with 8+ years of experience in marriage and relationship counselling.", "url": "https://pureharmony.in/ashwini-rao.html", "image": "https://pureharmony.in/between-us/img/ashwini-rao-portrait.jpg", "knowsLanguage": ["English", "Tamil", "Kannada", "Tulu"], "knowsAbout": ["Couple therapy", "Marriage counselling", "Premarital counselling", "Relationship counselling", "Family and in-law conflict"], "hasCredential": [{"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "M.Sc. Psychology"}, {"@type": "EducationalOccupationalCredential", "credentialCategory": "degree", "name": "M.Phil. Psychology"}], "worksFor": {"@type": "Organization", "name": "Pure Harmony", "url": "https://pureharmony.in/", "telephone": "+91-9840761162", "address": {"@type": "PostalAddress", "addressLocality": "Chennai", "addressRegion": "Tamil Nadu", "addressCountry": "IN"}}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an AI couple therapist?", "acceptedAnswer": {"@type": "Answer", "text": "An AI couple therapist is an AI guide that helps two partners talk through problems. On Between Us it listens to both of you in a shared chat, asks each partner for their side, reflects what it hears and suggests small, practical next steps once you've both been heard. It is supported by a real psychologist, Ashwini Rao, who reviews conversations and can reply herself."}}, {"@type": "Question", "name": "Is AI couple therapy the same as seeing a therapist?", "acceptedAnswer": {"@type": "Answer", "text": "No. AI couples therapy is a support tool for everyday conversations between sessions or before you're ready for one. It isn't therapy, diagnosis or crisis care. For deeper issues you can book a session with Ashwini directly, online or in Chennai."}}, {"@type": "Question", "name": "Who is Ashwini Rao?", "acceptedAnswer": {"@type": "Answer", "text": "Ashwini Rao is a counselling psychologist (M.Sc., M.Phil. Psychology, Ph.D. candidate) and the founder of Pure Harmony in Chennai. She has 8+ years of experience with couples, individuals and families, teaches and mentors as a professor, and has published 25+ research papers in mental health and psychology."}}, {"@type": "Question", "name": "Does Ashwini read our conversations?", "acceptedAnswer": {"@type": "Answer", "text": "Only if both of you agree when you sign up. She can review your shared conversation and each person's private space, and she may write to you in the app. Your partner can never read your private space."}}, {"@type": "Question", "name": "Can my partner see my private space?", "acceptedAnswer": {"@type": "Answer", "text": "No. The private space is optional and seen only by you and Ashwini. The AI never brings anything from it into your shared conversation."}}, {"@type": "Question", "name": "Is Between Us made for Indian couples?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The AI understands in-law and joint-family dynamics, money and family obligations, arranged and inter-community marriages, and pressure about children and careers. It works for couples in India and for NRI couples abroad."}}, {"@type": "Question", "name": "Which languages can we use?", "acceptedAnswer": {"@type": "Answer", "text": "You can write in English, and the AI will reply in Tamil, Hindi or other Indian languages if you write in them. Ashwini speaks English, Tamil, Kannada and Tulu."}}, {"@type": "Question", "name": "How much does it cost?", "acceptedAnswer": {"@type": "Answer", "text": "Between Us is free while we're in beta. Later it will be a simple monthly pass for the two of you: pay only for the months you use it, with no auto-renewal, and your history stays if you take a break."}}, {"@type": "Question", "name": "What if we're in a crisis or someone isn't safe?", "acceptedAnswer": {"@type": "Answer", "text": "Between Us isn't for emergencies. If anyone is in danger, call 112. For women facing violence or dowry harassment, call the Women's Helpline on 181. For mental-health support, call Tele-MANAS on 14416."}}]}]}</script>
-<link rel="stylesheet" href="./styles.css?v=10">
+<link rel="stylesheet" href="./styles.css?v=11">
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -297,19 +297,21 @@
 
     <!-- Conversation -->
     <section id="conversation-view" class="hidden">
-      <div class="panel conversation">
-        <div class="conversation-head">
-          <div><p class="eyebrow" id="conversation-eyebrow">BETWEEN US AI</p><h2 id="conversation-title">Your conversation</h2><p class="muted small" id="conversation-note"></p></div>
-          <button id="back-home" class="text-btn" type="button">Our space</button>
-        </div>
-        <div id="conv-banner" class="conv-banner hidden"></div>
+      <div class="chat-shell">
+        <header class="chat-head">
+          <button id="back-home" class="chat-back" type="button" aria-label="Back to our space"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Our space</span></button>
+          <div class="chat-head-text"><p class="eyebrow" id="conversation-eyebrow">BETWEEN US AI</p><h2 id="conversation-title">Your conversation</h2><p id="conversation-note"></p></div>
+          <div id="conv-banner" class="chat-actions hidden"></div>
+        </header>
         <div id="chat-log" class="chat-log" aria-live="polite"></div>
-        <div id="paywall" class="paywall hidden"></div>
-        <form id="chat-form" class="chat-form">
-          <textarea id="chat-input" rows="2" maxlength="6000" placeholder="Tell me what's on your mind…" required></textarea>
-          <button class="primary" type="submit">Send</button>
-        </form>
-        <p class="disclaimer">Between Us is AI and can get things wrong. It isn't a substitute for counselling. Ashwini Rao at Pure Harmony reviews conversations as described in your consent. In an emergency call 112.</p>
+        <div class="composer-wrap">
+          <div id="paywall" class="paywall hidden"></div>
+          <form id="chat-form" class="composer">
+            <textarea id="chat-input" rows="1" maxlength="6000" placeholder="Tell me what's on your mind…" required aria-label="Message"></textarea>
+            <button class="send-btn" type="submit" aria-label="Send"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          </form>
+          <p class="disclaimer">Between Us is AI and can get things wrong. It isn't a substitute for counselling. Ashwini Rao reviews conversations as described in your consent. In an emergency call 112.</p>
+        </div>
       </div>
     </section>
 
@@ -351,6 +353,6 @@
 // Signed-in visitors skip the marketing page while the app loads.
 try { if (Object.keys(localStorage).some((k) => k.startsWith("sb-") && k.endsWith("-auth-token"))) { document.getElementById("public-landing").classList.add("hidden"); document.getElementById("boot-view").classList.remove("hidden"); } } catch (e) {}
 </script>
-<script defer src="./app.js?v=9"></script>
+<script defer src="./app.js?v=11"></script>
 </body>
 </html>

@@ -25,6 +25,7 @@ const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "cons
 function show(id) {
   $("public-landing")?.classList.toggle("hidden", id !== "public-landing");
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
+  document.body.classList.toggle("in-chat", id === "conversation-view");
   if (id !== "conversation-view") stopPolling();
   window.scrollTo(0, 0);
 }
@@ -574,11 +575,11 @@ async function openConversation(kind) {
     : `Only you and Ashwini can read this. Nothing here is shared with ${partner ? partner.name : "your partner"} or used in your shared conversation.`;
   const banner = $("conv-banner");
   if (kind === "shared" && !partner) {
-    banner.innerHTML = `<span>The AI works best with both sides. Invite your partner to join this conversation.</span><button class="secondary small-btn" id="banner-invite" type="button">Invite your partner</button>`;
+    banner.innerHTML = `<button class="chip-btn strong" id="banner-invite" type="button">Invite your partner</button>`;
   } else if (kind === "shared") {
-    banner.innerHTML = `<span>Waiting to hear from ${esc(partner.name)}?</span><button class="secondary small-btn" id="banner-nudge" type="button">Let ${esc(partner.name)} know on WhatsApp</button><button class="text-btn" id="banner-private" type="button">Private space (optional)</button>`;
+    banner.innerHTML = `<button class="chip-btn" id="banner-nudge" type="button" title="Let ${esc(partner.name)} know on WhatsApp">Nudge ${esc(partner.name)}</button><button class="chip-btn" id="banner-private" type="button" title="Your optional private space">Private space</button>`;
   } else {
-    banner.innerHTML = `<span>Ready to talk it through together?</span><button class="text-btn" id="banner-shared" type="button">Go to our shared conversation →</button>`;
+    banner.innerHTML = `<button class="chip-btn strong" id="banner-shared" type="button">Shared conversation →</button>`;
   }
   banner.classList.remove("hidden");
   $("banner-invite") && ($("banner-invite").onclick = () => renderClient().then(() => document.getElementById("card-partner").scrollIntoView({ behavior: "smooth" })));
@@ -602,8 +603,8 @@ async function loadMessages(quiet) {
     const mine = m.role === "user" && m.author_user_id === state.user.id;
     const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "Ashwini Rao · Pure Harmony counsellor" : mine ? "You" : names[m.author_user_id] || "Partner";
     const cls = m.role === "assistant" ? "assistant" : m.role === "therapist" ? "therapist" : mine ? "user" : "partner";
-    return `<div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${esc(who)}</span>` : ""}${esc(m.content)}</div>`;
-  }).join("") || `<div class="empty-chat"><p>${shared ? "Start with whatever's on your mind. The AI will listen, then ask your partner for their side too before suggesting anything." : "Think out loud here. When you're ready, you can bring it to your shared conversation."}</p></div>`;
+    return `<div class="row ${cls}"><div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${m.role === "assistant" ? '<i class="ai-dot"></i>' : ""}${esc(who)}</span>` : ""}${esc(m.content)}</div></div>`;
+  }).join("") || `<div class="empty-chat"><h3>${shared ? "What's on your minds?" : "Just for you"}</h3><p>${shared ? "Start with whatever's on your mind. The AI will listen, then ask your partner for their side too before suggesting anything." : "Think out loud here. When you're ready, you can bring it to your shared conversation."}</p></div>`;
   if (html === lastRender && quiet) return;
   lastRender = html;
   const log = $("chat-log");
@@ -614,6 +615,8 @@ async function loadMessages(quiet) {
 
 $("back-home").onclick = () => { state.conversation = null; renderClient(); };
 
+const growInput = () => { const t = $("chat-input"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 200) + "px"; };
+$("chat-input").addEventListener("input", growInput);
 $("chat-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey && !e.isComposing && window.matchMedia("(min-width: 761px)").matches) {
     e.preventDefault();
@@ -627,11 +630,11 @@ $("chat-form").onsubmit = async (e) => {
   const message = input.value.trim();
   if (!message || !state.conversation) return;
   const btn = $("chat-form").querySelector("button");
-  input.value = "";
+  input.value = ""; growInput();
   input.disabled = btn.disabled = true;
   const log = $("chat-log");
   log.querySelector(".empty-chat")?.remove();
-  log.insertAdjacentHTML("beforeend", `<div class="bubble user">${state.conversation.kind === "shared" ? '<span class="who">You</span>' : ""}${esc(message)}</div><div class="bubble assistant thinking" id="thinking"><span class="dots"><i></i><i></i><i></i></span></div>`);
+  log.insertAdjacentHTML("beforeend", `<div class="row user"><div class="bubble user">${state.conversation.kind === "shared" ? '<span class="who">You</span>' : ""}${esc(message)}</div></div><div class="row assistant" id="thinking"><div class="bubble assistant thinking"><span class="who"><i class="ai-dot"></i>Between Us AI</span><span class="dots"><i></i><i></i><i></i></span></div></div>`);
   log.scrollTop = log.scrollHeight;
   try {
     const { data, error } = await callFn("between-us-chat", { relationship_id: state.summary.relationship_id, conversation_id: state.conversation.id, message });
