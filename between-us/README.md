@@ -10,7 +10,8 @@ Couples app at https://pureharmony.in/between-us/ (static, GitHub Pages) backed 
 4. **Partner joins** — opening the link shows who invited them, defaults to Create account, and the invite survives the confirmation email (even on another device). If the partner had already started a solo space, their private history is merged into the couple's space.
 5. **Profile & match** — before the AI replies, each partner fills a ~3-minute profile (likes, dislikes, romance, relaxing, ideal life, career, conflict style, plus two private free-text answers). Once both are done, both see a match page: overall % in sync, scores per area, where they're aligned, and what's worth talking about. Multiple-choice answers are visible to both partners on the match page; free-text answers stay private (the person, the AI, Ashwini). The AI gets both profiles and the match in every conversation.
 6. **Together** — a shared conversation both partners can read. The AI uses both sides' context but never reveals what either said privately.
-7. **Therapist** — Ashwini sees every space where all current members have consented: both private conversations and the shared one. Each time she opens a couple it's written to the audit log.
+7. **Therapist** — Ashwini can write into any conversation she can review (the shared one, or one partner's private space) from her workspace; her messages show as "Ashwini Rao · Pure Harmony counsellor", don't trigger an AI reply, and the AI follows her lead afterwards. Couples with new messages since she last looked are flagged.
+    Ashwini sees every space where all current members have consented: both private conversations and the shared one. Each time she opens a couple it's written to the audit log.
 
 ## Supabase pieces
 

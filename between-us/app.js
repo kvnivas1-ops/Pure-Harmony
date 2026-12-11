@@ -588,9 +588,9 @@ async function loadMessages(quiet) {
   const shared = state.conversation.kind === "shared";
   const html = (data || []).map((m) => {
     const mine = m.role === "user" && m.author_user_id === state.user.id;
-    const who = m.role === "assistant" ? "Between Us" : mine ? "You" : names[m.author_user_id] || "Partner";
-    const cls = m.role === "assistant" ? "assistant" : mine ? "user" : "partner";
-    return `<div class="bubble ${cls}">${shared || m.role === "assistant" ? `<span class="who">${esc(who)}</span>` : ""}${esc(m.content)}</div>`;
+    const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "Ashwini Rao · Pure Harmony counsellor" : mine ? "You" : names[m.author_user_id] || "Partner";
+    const cls = m.role === "assistant" ? "assistant" : m.role === "therapist" ? "therapist" : mine ? "user" : "partner";
+    return `<div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${esc(who)}</span>` : ""}${esc(m.content)}</div>`;
   }).join("") || `<div class="empty-chat"><p>${shared ? "Start with whatever's on your mind. The AI will listen, then ask your partner for their side too before suggesting anything." : "Think out loud here. When you're ready, you can bring it to your shared conversation."}</p></div>`;
   if (html === lastRender && quiet) return;
   lastRender = html;
@@ -692,7 +692,7 @@ async function loadAdmin() {
   $("stat-active").textContent = list.filter((x) => (x.partners || []).length === 2).length;
   $("couple-list").innerHTML = list.map((r) => {
     const names = (r.partners || []).map((p) => p.name).join(" & ") + ((r.partners || []).length < 2 ? " (partner not joined)" : "");
-    return `<button class="couple-item" data-id="${r.relationship_id}" type="button"><strong>${esc(names)}</strong><small>${r.message_count} messages · ${r.last_message_at ? "active " + fmtDate(r.last_message_at) : "started " + fmtDate(r.created_at)}</small></button>`;
+    return `<button class="couple-item" data-id="${r.relationship_id}" type="button"><strong>${esc(names)}</strong><small>${r.message_count} messages · ${r.last_message_at ? "active " + fmtDate(r.last_message_at) : "started " + fmtDate(r.created_at)}</small>${r.new_since_seen > 0 ? `<span class="new-badge">${r.new_since_seen} new</span>` : ""}</button>`;
   }).join("") || '<p class="muted">No couples yet.</p>';
   document.querySelectorAll(".couple-item").forEach((b) => (b.onclick = () => openAdminRelationship(list.find((r) => r.relationship_id === b.dataset.id), b)));
 }
@@ -708,10 +708,17 @@ async function openAdminRelationship(rel, button) {
   $("admin-couple-title").textContent = partners.map((p) => p.name).join(" & ");
   $("admin-couple-meta").innerHTML = partners.map((p) => `${esc(p.name)} · ${esc(p.email || "")} · joined ${fmtDate(p.joined_at)}`).join("<br>");
   let html = "";
-  for (const c of convos || []) {
+  const ordered = [...(convos || [])].sort((x, y) => (x.kind === "shared" ? -1 : 0) - (y.kind === "shared" ? -1 : 0));
+  for (const c of ordered) {
     const items = (msgs || []).filter((m) => m.conversation_id === c.id);
-    html += `<div class="thread"><h3>${c.kind === "shared" ? "Shared conversation" : `${esc(nameOf(c.owner_user_id))} · private`} <small>${items.filter((m) => m.role === "user").length} messages</small></h3>`;
-    html += items.map((m) => `<div class="admin-message ${m.role === "assistant" ? "ai" : ""}"><span class="meta">${m.role === "assistant" ? "Between Us AI" : esc(nameOf(m.author_user_id))} · ${fmtTime(m.created_at)}</span>${esc(m.content)}</div>`).join("") || '<p class="muted small">Nothing yet.</p>';
+    const title = c.kind === "shared" ? "Shared conversation" : `${esc(nameOf(c.owner_user_id))} · private space`;
+    const audience = c.kind === "shared" ? partners.map((p) => esc(p.name)).join(" and ") : esc(nameOf(c.owner_user_id)) + " only";
+    html += `<div class="thread"><h3>${title} <small>${items.filter((m) => m.role === "user").length} messages</small></h3>`;
+    html += `<div class="admin-log">${items.map((m) => {
+      const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "You (Ashwini)" : esc(nameOf(m.author_user_id));
+      return `<div class="admin-message ${m.role === "assistant" ? "ai" : m.role === "therapist" ? "me" : ""}"><span class="meta">${who} · ${fmtTime(m.created_at)}</span>${esc(m.content)}</div>`;
+    }).join("") || '<p class="muted small">Nothing yet.</p>'}</div>`;
+    html += `<form class="admin-reply" data-conv="${c.id}"><textarea rows="2" maxlength="6000" placeholder="Write to ${audience}…" required></textarea><button class="primary" type="submit">Send as Ashwini</button></form>`;
     html += "</div>";
   }
   const pm = await callFn("between-us-profile", { action: "match", relationship_id: rel.relationship_id });
@@ -725,7 +732,20 @@ async function openAdminRelationship(rel, button) {
   } else if (pm.data?.people) {
     prof = `<div class="thread"><h3>Profiles</h3><p class="muted small">${pm.data.people.map((p) => `${esc(p.name)}: ${p.done ? "done" : "not finished"}`).join(" · ")}</p></div>`;
   }
-  $("admin-threads").innerHTML = prof + (html || '<p class="muted">No conversations yet.</p>');
+  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + prof;
+  document.querySelectorAll("#admin-threads .admin-log").forEach((l) => (l.scrollTop = l.scrollHeight));
+  document.querySelectorAll("#admin-threads .admin-reply").forEach((f) => (f.onsubmit = async (e) => {
+    e.preventDefault();
+    const ta = f.querySelector("textarea"), btn = f.querySelector("button");
+    const message = ta.value.trim();
+    if (!message) return;
+    busy(btn, true, "Sending…");
+    const { error } = await callFn("between-us-chat", { action: "therapist_post", conversation_id: f.dataset.conv, message });
+    busy(btn, false);
+    if (error) return toast(error, "warn");
+    toast("Sent. They'll see it in their conversation.", "good");
+    openAdminRelationship(rel, button);
+  }));
   await sb.from("therapist_audit_log").insert({ relationship_id: rel.relationship_id, actor_user_id: state.user.id, action: "therapist_opened_relationship", details: {} });
 }
 

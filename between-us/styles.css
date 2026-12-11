@@ -201,3 +201,12 @@ textarea.guide{min-height:460px;font-size:13px;line-height:1.6;font-family:ui-mo
 .small-btn{padding:8px 12px!important;font-size:12px;margin:0!important}
 .card-main{border-color:#b9cbbf;background:linear-gradient(180deg,#fbfdf9,#fffefa)}
 #back-home{white-space:nowrap}
+.bubble.therapist{align-self:stretch;max-width:100%;background:#fff;border:1px solid #e3cfa9;border-left:4px solid var(--gold);color:var(--ink)}
+.bubble.therapist .who{color:#8a6a3b;opacity:1}
+.admin-log{max-height:420px;overflow:auto;padding-right:4px}
+.admin-message.me{background:#f7efe2;border:1px solid #ead8bd}
+.admin-reply{display:flex;gap:10px;align-items:flex-end;margin-top:10px}
+.admin-reply textarea{margin:0;min-height:46px;font-size:13px}
+.admin-reply button{white-space:nowrap}
+.new-badge{display:inline-block;margin-top:6px;background:var(--gold);color:#fff;border-radius:20px;padding:2px 8px;font-size:10px;font-weight:700}
+@media(max-width:760px){.admin-reply{flex-direction:column;align-items:stretch}}

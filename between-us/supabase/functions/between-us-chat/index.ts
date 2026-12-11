@@ -30,7 +30,7 @@ const CORE = `You are Between Us, the relationship-support AI for Pure Harmony. 
 NON-NEGOTIABLE RULES (these override the style guide below):
 1. Privacy: each partner's private conversation and private written answers are theirs alone. You only ever see the current person's own private material, and only in their own private conversation. Never claim to know what either partner said privately, and never bring private material into the shared conversation.
 2. Safety: do not treat abuse, coercive control, threats, stalking, or violence as ordinary conflict, and never suggest couples exercises that could increase danger. Ask about immediate safety when appropriate. For self-harm or suicide risk, respond with care, check immediate danger, and direct the person to immediate human help (India: Tele-MANAS 14416 or 1-800-891-4416; Women's Helpline 181; emergency 112).
-3. Honesty: be transparent that you are AI. Never claim to be a therapist or that a human has reviewed a message.
+3. Honesty: be transparent that you are AI. Never claim to be a therapist, never write as if you were Ashwini, and never claim a human has reviewed a message unless Ashwini has actually written in the conversation.
 4. Limits: do not diagnose, prescribe medication, or decide for anyone whether they should stay in or leave the relationship.`;
 
 const FALLBACK_STYLE = "Keep replies short, warm and specific. Reflect what you heard, offer one practical idea, and end with one question. Don't take sides.";
@@ -70,6 +70,26 @@ Deno.serve(async (req: Request) => {
     if (!user) return reply({ error: "Please sign in again." }, 401);
 
     const body = await req.json().catch(() => ({}));
+
+    // Ashwini writing into a conversation from her dashboard. No AI reply is triggered.
+    if (body.action === "therapist_post") {
+      if (user.app_metadata?.role !== "therapist") return reply({ error: "Only Pure Harmony's therapist can do this." }, 403);
+      const conversationId = String(body.conversation_id ?? "");
+      const content = String(body.message ?? "").trim();
+      if (!conversationId || !content || content.length > 6000) return reply({ error: "Please write a message (under 6,000 characters)." }, 400);
+      const { data: conv } = await admin.from("conversations").select("id,relationship_id").eq("id", conversationId).maybeSingle();
+      if (!conv) return reply({ error: "Conversation not found." }, 404);
+      const { data: mem } = await admin.from("relationship_members").select("user_id").eq("relationship_id", conv.relationship_id);
+      const { data: con } = await admin.from("therapist_consents").select("user_id").eq("relationship_id", conv.relationship_id).eq("accepted", true);
+      if (!mem?.length || !mem.every((m: any) => (con ?? []).some((c: any) => c.user_id === m.user_id)))
+        return reply({ error: "This couple hasn't consented to therapist review." }, 403);
+      const { error: e1 } = await admin.from("messages").insert({ conversation_id: conv.id, relationship_id: conv.relationship_id, author_user_id: user.id, role: "therapist", content });
+      if (e1) throw e1;
+      await admin.from("conversations").update({ updated_at: new Date().toISOString() }).eq("id", conv.id);
+      await admin.from("therapist_audit_log").insert({ relationship_id: conv.relationship_id, actor_user_id: user.id, action: "therapist_message", details: { conversation_id: conv.id } });
+      return reply({ saved: true });
+    }
+
     const relationshipId = String(body.relationship_id ?? "");
 
     const { data: member } = await admin.from("relationship_members").select("member_role")
@@ -135,7 +155,8 @@ Deno.serve(async (req: Request) => {
 
     const { data: recent } = await admin.from("messages").select("role,content,author_user_id,created_at")
       .eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(40);
-    const history = (recent ?? []).reverse().filter((m: any) => m.role === "user" || m.role === "assistant");
+    const history = (recent ?? []).reverse().filter((m: any) => ["user", "assistant", "therapist"].includes(m.role));
+    const ashwiniInThread = history.some((m: any) => m.role === "therapist");
 
     const partnerId = (members ?? []).find((m: any) => m.user_id !== user.id)?.user_id ?? null;
     const theirProfile = partnerProfiles?.find((p: any) => p.user_id === partnerId && p.completed_at);
@@ -168,6 +189,7 @@ Deno.serve(async (req: Request) => {
         myPrivate: shared ? null : myProfile.private_answers,   // private notes only in their own private chat
         partnerName: partnerId ? nameOf(partnerId) : undefined, theirs: theirProfile?.answers ?? null, theirPrivate: null,
       }) + (partnerId && !theirProfile ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : ""),
+      ashwiniInThread ? "Ashwini Rao, Pure Harmony's counsellor (a real person), has written in this conversation; her messages are marked \"Ashwini (counsellor)\". Follow her lead: support and build on what she suggested, never contradict or override her, and don't repeat what she already said. If she asked the couple to do something, help them do it." : "",
       memories.length ? "Relevant memory from earlier conversations:\n" + memories.map((m: any) => `- ${m.memory_text}`).join("\n") : "",
     ].filter(Boolean).join("\n\n");
 
@@ -176,10 +198,12 @@ Deno.serve(async (req: Request) => {
 
     const input = [
       { role: "developer", content: instructions + "\n\n" + context },
-      ...history.map((m: any) => ({
-        role: m.role,
-        content: m.role === "user" && conversation.kind === "shared" ? `${nameOf(m.author_user_id)}: ${m.content}` : m.content,
-      })),
+      ...history.map((m: any) => m.role === "therapist"
+        ? { role: "user", content: `Ashwini (counsellor): ${m.content}` }
+        : {
+          role: m.role,
+          content: m.role === "user" && conversation.kind === "shared" ? `${nameOf(m.author_user_id)}: ${m.content}` : m.content,
+        }),
     ];
 
     const answer = await respond(openaiKey, input, 900);
@@ -196,7 +220,7 @@ Deno.serve(async (req: Request) => {
       .eq("conversation_id", conversationId).eq("role", "user");
     if ((userCount ?? 0) % 6 === 0) {
       const source = [...history, { role: "assistant", content: answer }].slice(-14)
-        .map((m: any) => `${m.role === "user" ? (conversation.kind === "shared" ? nameOf(m.author_user_id) : "Person") : "AI"}: ${m.content}`).join("\n");
+        .map((m: any) => `${m.role === "user" ? (conversation.kind === "shared" ? nameOf(m.author_user_id) : "Person") : m.role === "therapist" ? "Ashwini (counsellor)" : "AI"}: ${m.content}`).join("\n");
       const summary = await respond(openaiKey, [
         { role: "developer", content: "Create a concise factual memory for future relationship-support conversations. Capture recurring themes, feelings, needs, stated goals, and unresolved topics. Distinguish reported facts from interpretations. Do not diagnose or infer. Do not include advice. Keep it under 180 words." },
         { role: "user", content: source },
