@@ -374,8 +374,9 @@ body.in-chat footer{display:none}
 .lp-msg.ai{max-width:94%}
 .lp-ai-dot{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 30% 30%,#f3b33d,#e98a3a 45%,#55bff9 75%,#bdaccf)}
 .lp-msg.lp-pending{display:none}
-.lp-msg.lp-in{animation:lpIn .35s ease-out both}
-@keyframes lpIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.lp-msg.lp-in{animation:lpIn .45s cubic-bezier(.2,.9,.3,1.25) both}
+.lp-msg.me.lp-in{transform-origin:100% 100%}.lp-msg.partner.lp-in,.lp-msg.ai.lp-in,.lp-msg.human.lp-in{transform-origin:0 100%}
+@keyframes lpIn{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:none}}
 .lp-typing{display:none;align-self:flex-start}
 .lp-typing.show{display:flex}
 .lp-typing em{font-style:normal}
