@@ -193,3 +193,6 @@ main{padding:28px 0 50px}
 footer{gap:10px;flex-direction:column}
 .topbar{height:70px}
 }
+.admin-tabs{display:flex;gap:24px;border-bottom:1px solid var(--line);margin:0 0 18px}
+#admin-ai{margin-bottom:18px}
+textarea.guide{min-height:460px;font-size:13px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;resize:vertical;margin:8px 0 14px}

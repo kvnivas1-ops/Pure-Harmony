@@ -31,13 +31,13 @@ Couples app at https://pureharmony.in/between-us/ (static, GitHub Pages) backed 
 
 ## Therapist account
 
-After Ashwini signs up and confirms her email, run in the SQL editor:
+Therapist emails are pre-approved in `private.therapist_emails` (currently `ashwini.taurean@gmail.com`). When that email signs up through the normal Create account flow, the account gets `app_metadata.role = therapist` automatically and opens the therapist workspace. To add another therapist, run in the SQL editor:
 
 ```sql
-update auth.users set raw_app_meta_data = raw_app_meta_data || '{"role":"therapist"}' where email = 'ASHWINI_EMAIL';
+insert into private.therapist_emails(email) values ('someone@example.com');
 ```
 
-She then signs out and back in. Never put the role in user-editable metadata.
+Never put the role in user-editable metadata.
 
 ## Pricing (not live yet)
 

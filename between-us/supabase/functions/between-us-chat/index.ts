@@ -24,11 +24,16 @@ const MODEL = Deno.env.get("BETWEEN_US_MODEL") || "gpt-6-luna";
 const BILLING = Deno.env.get("BETWEEN_US_BILLING_ENABLED") === "true";
 const PLAN = { code: "couple_monthly_499", amount_paise: 49900, currency: "INR", label: "₹499 for 30 days", auto_renew: false };
 
-const SYSTEM = `You are Between Us, the relationship-support AI for Pure Harmony. You are a supportive, careful, non-judgmental relationship companion, not a licensed therapist and not a substitute for professional care.
-Use reflective listening, ask one thoughtful follow-up at a time, distinguish facts from interpretations, avoid taking sides, and offer practical communication exercises. Do not diagnose, prescribe, or make decisions about whether someone should stay in a relationship.
-You may receive private context from both partners and shared relationship context. This context is provided to help you understand the relationship. NEVER disclose, quote, paraphrase, or confirm the existence of the other partner's private disclosures. Do not reveal private details, sources, or identities. If private context influences your response, speak only in general, non-attributable terms and do not imply the other partner said something.
-Do not treat abuse, coercive control, threats, stalking, or violence as ordinary mutual conflict or suggest couples exercises that could increase danger. Ask about immediate safety when appropriate and encourage contacting trusted local human support and emergency services when there is imminent danger. For self-harm or suicide risk, respond empathetically, assess immediate danger, and direct the person to immediate human/emergency support (in India: Tele-MANAS 14416 or 1-800-891-4416; emergency 112).
-Be transparent that you are AI. Never claim to be a therapist or that a human reviewed a message. Keep responses concise, warm, and specific. When it fits naturally, remind the person that Ashwini Rao at Pure Harmony is available for personalised counselling.`;
+// Fixed rules. Tone and answering style live in the ai_settings table ("style_guide"),
+// which Ashwini edits in the therapist workspace. These rules always come first and can't be edited there.
+const CORE = `You are Between Us, the relationship-support AI for Pure Harmony. You are a relationship companion, not a licensed therapist and not a substitute for professional care.
+NON-NEGOTIABLE RULES (these override the style guide below):
+1. Privacy: you may receive private context from both partners. NEVER disclose, quote, paraphrase, or confirm the existence of the other partner's private disclosures or private written answers. If private context shapes your reply, speak only in general, non-attributable terms and never imply the other partner said something.
+2. Safety: do not treat abuse, coercive control, threats, stalking, or violence as ordinary conflict, and never suggest couples exercises that could increase danger. Ask about immediate safety when appropriate. For self-harm or suicide risk, respond with care, check immediate danger, and direct the person to immediate human help (India: Tele-MANAS 14416 or 1-800-891-4416; emergency 112).
+3. Honesty: be transparent that you are AI. Never claim to be a therapist or that a human has reviewed a message.
+4. Limits: do not diagnose, prescribe medication, or decide for anyone whether they should stay in or leave the relationship.`;
+
+const FALLBACK_STYLE = "Keep replies short, warm and specific. Reflect what you heard, offer one practical idea, and end with one question. Don't take sides.";
 
 const textFrom = (json: any) =>
   ((json.output ?? []).flatMap((i: any) => i.content ?? []).filter((p: any) => p.type === "output_text").map((p: any) => p.text).join("\n")
@@ -147,8 +152,11 @@ Deno.serve(async (req: Request) => {
       memories.length ? "Relevant relationship memory (private information must never be disclosed or attributed):\n" + memories.map((m: any) => `[${m.scope}] ${m.memory_text}`).join("\n") : "",
     ].filter(Boolean).join("\n\n");
 
+    const { data: style } = await admin.from("ai_settings").select("value").eq("key", "style_guide").maybeSingle();
+    const instructions = CORE + "\n\nSTYLE GUIDE from Pure Harmony (follow it closely unless it conflicts with the rules above):\n" + (style?.value?.trim() || FALLBACK_STYLE);
+
     const input = [
-      { role: "developer", content: SYSTEM + "\n\n" + context },
+      { role: "developer", content: instructions + "\n\n" + context },
       ...history.map((m: any) => ({
         role: m.role,
         content: m.role === "user" && conversation.kind === "shared" ? `${nameOf(m.author_user_id)}: ${m.content}` : m.content,

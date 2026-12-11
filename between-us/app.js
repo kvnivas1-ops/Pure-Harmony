@@ -645,6 +645,35 @@ async function renderAdmin() {
 }
 $("refresh-admin").onclick = () => loadAdmin();
 
+document.querySelectorAll(".admin-tabs .tab").forEach((t) => (t.onclick = () => {
+  document.querySelectorAll(".admin-tabs .tab").forEach((x) => x.classList.toggle("active", x === t));
+  $("admin-couples").classList.toggle("hidden", t.dataset.admin !== "couples");
+  $("admin-ai").classList.toggle("hidden", t.dataset.admin !== "ai");
+  if (t.dataset.admin === "ai") loadGuide();
+}));
+
+let guideDefault = "";
+async function loadGuide() {
+  $("ai-message").textContent = "";
+  const { data, error } = await sb.from("ai_settings").select("value,default_value,updated_at").eq("key", "style_guide").maybeSingle();
+  if (error || !data) return ($("ai-message").textContent = error?.message || "Couldn't load the instructions.");
+  $("ai-guide").value = data.value;
+  guideDefault = data.default_value;
+  $("ai-updated").textContent = "Last saved " + fmtTime(data.updated_at);
+}
+$("ai-save").onclick = async () => {
+  const value = $("ai-guide").value.trim();
+  if (value.length < 20) return ($("ai-message").textContent = "That looks too short. The AI needs some guidance.");
+  const btn = $("ai-save");
+  busy(btn, true, "Saving…");
+  const { error } = await sb.from("ai_settings").update({ value, updated_at: new Date().toISOString(), updated_by: state.user.id }).eq("key", "style_guide");
+  busy(btn, false);
+  if (error) return ($("ai-message").textContent = error.message);
+  toast("Saved. The AI uses this from its next reply.", "good");
+  loadGuide();
+};
+$("ai-reset").onclick = () => { if (guideDefault) { $("ai-guide").value = guideDefault; $("ai-message").textContent = "Original draft restored. Save to apply it."; } };
+
 async function loadAdmin() {
   const { data, error } = await sb.rpc("bu_therapist_overview");
   if (error) { $("couple-list").innerHTML = `<p class="notice">${esc(error.message)}</p>`; return; }
