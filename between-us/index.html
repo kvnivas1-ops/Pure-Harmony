@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f2ea">
 <meta name="robots" content="noindex">
 <title>Between Us | Pure Harmony</title>
-<link rel="stylesheet" href="./styles.css?v=3">
+<link rel="stylesheet" href="./styles.css?v=4">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -83,6 +83,25 @@
       </div>
     </section>
 
+    <!-- Profile questionnaire -->
+    <section id="profile-view" class="hidden">
+      <div class="panel wizard">
+        <div class="wizard-top"><p class="eyebrow" id="wiz-step">YOUR PROFILE</p><button class="text-btn" id="wiz-later" type="button">Finish later</button></div>
+        <div class="wiz-progress"><span id="wiz-bar"></span></div>
+        <h2 id="wiz-title">You &amp; us</h2>
+        <p class="muted" id="wiz-intro"></p>
+        <div id="wiz-questions"></div>
+        <p id="wiz-message" class="notice"></p>
+        <div class="wiz-nav"><button class="secondary" id="wiz-back" type="button">Back</button><button class="primary" id="wiz-next" type="button">Next</button></div>
+      </div>
+    </section>
+
+    <!-- Match -->
+    <section id="match-view" class="hidden">
+      <div class="conversation-head match-head"><div><p class="eyebrow">YOUR MATCH</p><h1 id="match-title">How you two fit</h1><p class="muted" id="match-sub"></p></div><button id="match-back" class="text-btn" type="button">← Back</button></div>
+      <div id="match-body"></div>
+    </section>
+
     <!-- Couple dashboard -->
     <section id="client-view" class="hidden">
       <div class="welcome-row">
@@ -93,6 +112,11 @@
       <ol class="steps" id="steps"></ol>
 
       <div class="cards">
+        <article class="panel card" id="card-profile">
+          <p class="eyebrow">PROFILE &amp; MATCH</p>
+          <div id="profile-body"></div>
+        </article>
+
         <article class="panel card" id="card-private">
           <p class="eyebrow">YOUR PRIVATE SPACE</p>
           <h2>Share your side</h2>
@@ -158,6 +182,6 @@
   </main>
   <footer><span>PURE HARMONY</span><span>Thoughtful support. Human oversight.</span></footer>
 </div>
-<script src="./app.js?v=3"></script>
+<script src="./app.js?v=4"></script>
 </body>
 </html>
