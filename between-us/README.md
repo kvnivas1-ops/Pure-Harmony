@@ -8,15 +8,18 @@ Couples app at https://pureharmony.in/between-us/ (static, GitHub Pages) backed 
 2. **Share your side** — each partner has a private AI conversation from day one. They don't have to wait for the other person.
 3. **Invite your partner** — one-time link (14 days), shareable by copy, WhatsApp, email or the phone's share sheet. Only the newest link works.
 4. **Partner joins** — opening the link shows who invited them, defaults to Create account, and the invite survives the confirmation email (even on another device). If the partner had already started a solo space, their private history is merged into the couple's space.
-5. **Together** — a shared conversation both partners can read. The AI uses both sides' context but never reveals what either said privately.
-6. **Therapist** — Ashwini sees every space where all current members have consented: both private conversations and the shared one. Each time she opens a couple it's written to the audit log.
+5. **Profile & match** — before the AI replies, each partner fills a ~3-minute profile (likes, dislikes, romance, relaxing, ideal life, career, conflict style, plus two private free-text answers). Once both are done, both see a match page: overall % in sync, scores per area, where they're aligned, and what's worth talking about. Multiple-choice answers are visible to both partners on the match page; free-text answers stay private (the person, the AI, Ashwini). The AI gets both profiles and the match in every conversation.
+6. **Together** — a shared conversation both partners can read. The AI uses both sides' context but never reveals what either said privately.
+7. **Therapist** — Ashwini sees every space where all current members have consented: both private conversations and the shared one. Each time she opens a couple it's written to the audit log.
 
 ## Supabase pieces
 
 - Edge functions (source in `supabase/functions/`):
   - `between-us-invitations` — `peek` (public), `create`, `redeem`. Deployed with `verify_jwt = false`; authenticates itself.
   - `between-us-create-space` — creates the space and records consent.
-  - `between-us-chat` — AI replies, scoped memory, `plan` status, paywall hook.
+  - `between-us-chat` — AI replies, scoped memory, profiles + match in context, `plan` status, paywall hook. Requires a finished profile.
+  - `between-us-profile` — `questions`, `get`, `save`, `match`.
+  - `_shared/profile.ts` — the question bank and matching rules. Deploy it as `profile.ts` alongside `between-us-chat` and `between-us-profile`; edit questions there.
 - SQL functions: `bu_create_space`, `bu_redeem_invite` (server only, transactional), `bu_space_summary` (dashboard counts, no content), `bu_therapist_overview` (therapist only).
 - One space per person, one shared conversation per space, RLS on every table.
 

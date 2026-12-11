@@ -1,5 +1,7 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { profileContext } from "./profile.ts";
+// Deploy with ../_shared/profile.ts uploaded as ./profile.ts
 
 // Secrets: OPENAI_API_KEY (required for AI replies)
 // Optional: BETWEEN_US_MODEL (default gpt-6-luna), BETWEEN_US_BILLING_ENABLED ("true" turns on the paywall)
@@ -86,6 +88,11 @@ Deno.serve(async (req: Request) => {
       return reply({ error: "Please write a message (under 6,000 characters)." }, 400);
     if (!consented(user.id)) return reply({ error: "Please accept the therapist-review consent first." }, 403);
 
+    const { data: partnerProfiles } = await admin.from("partner_profiles").select("user_id,answers,private_answers,completed_at")
+      .in("user_id", (members ?? []).map((m: any) => m.user_id));
+    const myProfile = partnerProfiles?.find((p: any) => p.user_id === user.id && p.completed_at);
+    if (!myProfile) return reply({ error: "Please finish your profile first — it helps the AI understand you.", code: "profile_required" }, 409);
+
     const { data: conversation } = await admin.from("conversations").select("*")
       .eq("id", conversationId).eq("relationship_id", relationshipId).maybeSingle();
     if (!conversation || (conversation.kind === "individual" && conversation.owner_user_id !== user.id))
@@ -129,6 +136,14 @@ Deno.serve(async (req: Request) => {
       conversation.kind === "shared"
         ? `This is the SHARED conversation. Both partners (${(members ?? []).map((m: any) => nameOf(m.user_id)).join(" and ")}) can read it. Messages are prefixed with the speaker's name. Stay balanced between them.`
         : `This is ${nameOf(user.id)}'s PRIVATE conversation. ${coupleLinked ? `Their partner ${nameOf((members ?? []).find((m: any) => m.user_id !== user.id)?.user_id)} has also joined Between Us.` : "Their partner has not joined yet; if it helps, gently encourage inviting them so you can understand both sides."}`,
+      (() => {
+        const partnerId = (members ?? []).find((m: any) => m.user_id !== user.id)?.user_id;
+        const theirs = partnerProfiles?.find((p: any) => p.user_id === partnerId && p.completed_at);
+        return "PROFILES (use these to personalise your questions and suggestions; refer to the match gently, never as a verdict on the relationship):\n" + profileContext({
+          meName: nameOf(user.id), mine: myProfile.answers, myPrivate: myProfile.private_answers,
+          partnerName: partnerId ? nameOf(partnerId) : undefined, theirs: theirs?.answers ?? null, theirPrivate: theirs?.private_answers ?? null,
+        }) + (partnerId && !theirs ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : "");
+      })(),
       memories.length ? "Relevant relationship memory (private information must never be disclosed or attributed):\n" + memories.map((m: any) => `[${m.scope}] ${m.memory_text}`).join("\n") : "",
     ].filter(Boolean).join("\n\n");
 

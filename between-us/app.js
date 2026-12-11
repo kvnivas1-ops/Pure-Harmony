@@ -21,7 +21,7 @@ const fmtTime = (d) => new Date(d).toLocaleString(undefined, { day: "numeric", m
 const state = { user: null, summary: null, conversation: null, poll: null, authMode: "login", routing: false, recovery: false };
 
 /* ---------- small UI helpers ---------- */
-const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "consent-view", "client-view", "conversation-view", "admin-view"];
+const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "admin-view"];
 function show(id) {
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
   if (id !== "conversation-view") stopPolling();
@@ -234,6 +234,12 @@ async function enterApp() {
       const created = await callFn("between-us-create-space", { consent: true });
       if (created.error) throw new Error(created.error);
     }
+    // First stop for a new member: the short profile, so the AI starts with context.
+    const fresh = await loadSummary();
+    if (!fresh.members.find((m) => m.is_me)?.profile_done && !state.profilePrompted) {
+      state.profilePrompted = true;
+      return await openProfile();
+    }
     await renderClient();
   } catch (err) {
     console.error(err);
@@ -291,11 +297,11 @@ async function renderClient() {
   $("status-pill").textContent = !linked ? (s.pending_invite ? "Invite sent" : "Waiting for your partner") : bothConsented ? "You're both here" : "Almost there";
 
   const steps = [
-    ["Create your space", true],
+    ["Your profile", me.profile_done],
     ["Share your side", iShared],
     ["Invite your partner", linked || !!s.pending_invite],
-    [linked ? `${partner.name} shares their side` : "Partner shares their side", partnerShared],
-    ["Talk it through together", s.shared_messages > 0],
+    [linked ? `${partner.name}'s profile` : "Partner's profile", linked && partner.profile_done],
+    ["See your match", me.profile_done && linked && partner.profile_done],
   ];
   const current = steps.findIndex(([, done]) => !done);
   $("steps").innerHTML = steps.map(([label, done], i) => `<li class="${done ? "done" : i === current ? "current" : ""}"><span>${done ? "✓" : i + 1}</span>${esc(label)}</li>`).join("");
@@ -304,7 +310,8 @@ async function renderClient() {
     ? `You've shared ${me.private_messages} message${me.private_messages === 1 ? "" : "s"}. Pick up where you left off — the AI remembers.`
     : "Talk through what's been happening. The AI listens, asks gentle follow-up questions and remembers context over time. Only you (and Ashwini) can see this.";
   $("open-private").textContent = iShared ? "Continue my conversation" : "Start with my side";
-  $("open-private").onclick = () => openConversation("individual");
+  $("open-private").onclick = () => me.profile_done ? openConversation("individual") : (toast("First, a 3-minute profile so the AI understands you."), openProfile());
+  renderProfileCard(me, partner);
 
   renderPartnerCard(s, partner);
 
@@ -317,6 +324,156 @@ async function renderClient() {
 
   renderPlan();
 }
+
+function renderProfileCard(me, partner) {
+  const body = $("profile-body");
+  if (!me.profile_done) {
+    body.innerHTML = `<h2>Tell us about you</h2><p class="muted">Likes, dislikes, romance, how you relax, your ideal life and career. About 3 minutes. The AI uses it from your first message.</p><button class="primary" id="go-profile" type="button">Start my profile</button>`;
+  } else if (!partner) {
+    body.innerHTML = `<h2>Profile done ✓</h2><p class="muted">Once your partner joins and fills in theirs, you'll both see how you match: where you're in sync, and what's worth talking about.</p><button class="text-btn" id="go-profile" type="button">Edit my answers</button>`;
+  } else if (!partner.profile_done) {
+    body.innerHTML = `<h2>Waiting for ${esc(partner.name)}</h2><p class="muted">Your match unlocks when ${esc(partner.name)} finishes their profile.</p><button class="secondary" id="nudge-profile" type="button">Nudge on WhatsApp</button><button class="text-btn" id="go-profile" type="button">Edit my answers</button>`;
+    $("nudge-profile").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`I've done my Between Us profile. Fill in yours so we can see how we match: ${APP_URL}`), "_blank");
+  } else {
+    body.innerHTML = `<h2>Your match is ready</h2><p class="muted">See where you and ${esc(partner.name)} are in sync, and the differences worth talking about.</p><button class="primary" id="go-match" type="button">See our match</button><button class="text-btn" id="go-profile" type="button">Edit my answers</button>`;
+    $("go-match").onclick = openMatch;
+  }
+  $("go-profile").onclick = () => openProfile();
+}
+
+/* ---------- Profile questionnaire ---------- */
+let QBANK = null;
+async function loadQuestions() {
+  if (QBANK) return QBANK;
+  const { data, error } = await callFn("between-us-profile", { action: "questions" });
+  if (error) throw new Error(error);
+  QBANK = data;
+  return QBANK;
+}
+
+const wiz = { section: 0, answers: {} };
+async function openProfile() {
+  signedInChrome();
+  show("profile-view");
+  $("wiz-questions").innerHTML = '<div class="spinner"></div>';
+  try {
+    const [bank, mine] = await Promise.all([loadQuestions(), callFn("between-us-profile", { action: "get" })]);
+    const p = mine.data?.profile;
+    wiz.answers = { ...(p?.answers || {}), ...(p?.private_answers || {}) };
+    wiz.done = !!p?.completed_at;
+    // Resume at the first section with something unanswered.
+    const firstOpen = bank.sections.findIndex((sec) => sectionQuestions(sec.id).some((q) => !q.optional && !answered(q)));
+    wiz.section = wiz.done || firstOpen < 0 ? 0 : firstOpen;
+    renderWizard();
+  } catch (err) {
+    $("wiz-questions").innerHTML = `<p class="notice">${esc(err.message)}</p>`;
+  }
+}
+const sectionQuestions = (id) => QBANK.questions.filter((q) => q.section === id);
+function answered(q) {
+  const a = wiz.answers[q.id];
+  return q.type === "multi" ? Array.isArray(a) && a.length > 0 : q.type === "text" ? true : a != null && a !== "";
+}
+
+function renderWizard() {
+  const sec = QBANK.sections[wiz.section];
+  const total = QBANK.sections.length;
+  $("wiz-step").textContent = `YOUR PROFILE · ${wiz.section + 1} OF ${total}`;
+  $("wiz-bar").style.width = `${Math.round(((wiz.section + 1) / total) * 100)}%`;
+  $("wiz-title").textContent = sec.title;
+  $("wiz-intro").textContent = sec.intro;
+  $("wiz-message").textContent = "";
+  $("wiz-back").style.visibility = wiz.section === 0 ? "hidden" : "visible";
+  $("wiz-next").textContent = wiz.section === total - 1 ? (wiz.done ? "Save changes" : "Finish") : "Next";
+  $("wiz-questions").innerHTML = sectionQuestions(sec.id).map((q) => {
+    const a = wiz.answers[q.id];
+    let field = "";
+    if (q.type === "single" || q.type === "multi") {
+      field = `<div class="chips" role="${q.type === "single" ? "radiogroup" : "group"}">${q.options.map((o) => {
+        const on = q.type === "single" ? a === o.v : Array.isArray(a) && a.includes(o.v);
+        return `<button type="button" class="chip ${on ? "on" : ""}" data-q="${q.id}" data-v="${esc(o.v)}" aria-pressed="${on}">${esc(o.l)}</button>`;
+      }).join("")}</div>`;
+    } else if (q.type === "scale") {
+      field = `<div class="scale"><span>${esc(q.ends[0])}</span><div class="scale-dots">${[1, 2, 3, 4, 5].map((n) => `<button type="button" class="dot ${a === n ? "on" : ""}" data-q="${q.id}" data-n="${n}" aria-label="${n} of 5">${n}</button>`).join("")}</div><span>${esc(q.ends[1])}</span></div>`;
+    } else {
+      field = `<textarea data-q="${q.id}" rows="3" maxlength="1500" placeholder="Optional">${esc(a || "")}</textarea>`;
+    }
+    return `<div class="q"><p class="q-prompt">${esc(q.prompt)}${q.help ? ` <small>${esc(q.help)}</small>` : ""}</p>${field}</div>`;
+  }).join("");
+
+  document.querySelectorAll("#wiz-questions .chip").forEach((b) => (b.onclick = () => {
+    const q = QBANK.questions.find((x) => x.id === b.dataset.q);
+    if (q.type === "single") wiz.answers[q.id] = b.dataset.v;
+    else {
+      const cur = new Set(wiz.answers[q.id] || []);
+      if (cur.has(b.dataset.v)) cur.delete(b.dataset.v);
+      else if (cur.size >= (q.max || 99)) return toast(`Pick up to ${q.max}.`);
+      else cur.add(b.dataset.v);
+      wiz.answers[q.id] = [...cur];
+    }
+    renderWizard();
+  }));
+  document.querySelectorAll("#wiz-questions .dot").forEach((b) => (b.onclick = () => { wiz.answers[b.dataset.q] = Number(b.dataset.n); renderWizard(); }));
+  document.querySelectorAll("#wiz-questions textarea").forEach((t) => (t.oninput = () => (wiz.answers[t.dataset.q] = t.value)));
+}
+
+$("wiz-back").onclick = () => { if (wiz.section > 0) { wiz.section--; renderWizard(); window.scrollTo(0, 0); } };
+$("wiz-later").onclick = async () => { await callFn("between-us-profile", { action: "save", answers: wiz.answers }); renderClient(); };
+$("wiz-next").onclick = async () => {
+  const sec = QBANK.sections[wiz.section];
+  const missing = sectionQuestions(sec.id).filter((q) => !q.optional && !answered(q));
+  if (missing.length) return ($("wiz-message").textContent = "Please answer each question to continue.");
+  const last = wiz.section === QBANK.sections.length - 1;
+  const btn = $("wiz-next");
+  busy(btn, true, "Saving…");
+  const { error } = await callFn("between-us-profile", { action: "save", answers: wiz.answers, complete: last });
+  busy(btn, false);
+  if (error) return ($("wiz-message").textContent = error);
+  if (!last) { wiz.section++; renderWizard(); window.scrollTo(0, 0); return; }
+  wiz.done = true;
+  const s = await loadSummary();
+  const partner = s.members.find((m) => !m.is_me);
+  if (partner?.profile_done) { toast("Profile saved. Here's how you match.", "good"); return openMatch(); }
+  toast("Profile saved. The AI will use it from your first message.", "good");
+  renderClient();
+};
+
+/* ---------- Match ---------- */
+async function openMatch() {
+  show("match-view");
+  $("match-body").innerHTML = '<div class="spinner"></div>';
+  const { data, error } = await callFn("between-us-profile", { action: "match" });
+  if (error) return ($("match-body").innerHTML = `<p class="notice">${esc(error)}</p>`);
+  const [me, them] = data.people;
+  if (!data.ready) {
+    $("match-sub").textContent = "";
+    $("match-body").innerHTML = `<div class="panel narrow"><p class="muted">Your match appears once you've both finished your profiles. ${them ? (them.done ? "" : `${esc(them.name)} hasn't finished yet.`) : "Invite your partner first."}</p></div>`;
+    return;
+  }
+  const m = data.match;
+  $("match-title").textContent = `${me.name} & ${them.name}`;
+  $("match-sub").textContent = "Differences aren't problems. They're the things worth understanding about each other.";
+  const row = (i) => `<li class="m-item ${i.status}"><div class="m-label">${esc(i.label)}${i.critical && i.status !== "aligned" ? ' <span class="tag">big one</span>' : ""}</div><p>${esc(i.summary)}</p>
+    ${i.status !== "aligned" && ["likes", "dislikes", "feel_loved", "work_on"].includes(i.id) ? `<div class="m-compare"><span><b>${esc(me.name)}</b> ${esc(i.mine)}</span><span><b>${esc(them.name)}</b> ${esc(i.theirs)}</span></div>` : ""}${i.status !== "aligned" ? `<button class="text-btn talk" data-label="${esc(i.label)}" type="button">Talk about this →</button>` : ""}</li>`;
+  $("match-body").innerHTML = `
+    <div class="match-top panel">
+      <div class="ring" style="--p:${m.overall}"><strong>${m.overall}%</strong><span>in sync</span></div>
+      <div class="m-sections">${m.sections.map((sec) => `<div class="m-sec"><span>${esc(sec.title)}</span><div class="m-bar"><i style="width:${sec.score}%"></i></div><b>${sec.score}%</b></div>`).join("")}</div>
+    </div>
+    <div class="match-cols">
+      <div class="panel"><p class="eyebrow">WHERE YOU'RE IN SYNC</p><ul class="m-list">${m.strengths.map(row).join("") || '<li class="muted">Nothing fully aligned yet, which makes for good conversations.</li>'}</ul></div>
+      <div class="panel"><p class="eyebrow">WORTH TALKING ABOUT</p><ul class="m-list">${m.talk_about.map(row).join("") || '<li class="muted">You are remarkably in sync.</li>'}</ul></div>
+    </div>
+    <p class="micro">Both of you see this page. Your written answers stay private: only you, the AI and Ashwini see them.</p>`;
+  document.querySelectorAll("#match-body .talk").forEach((b) => (b.onclick = async () => {
+    const s = await loadSummary();
+    const both = s.members.length === 2 && s.members.every((x) => x.consented);
+    await openConversation(both ? "shared" : "individual");
+    $("chat-input").value = `I'd like to talk about "${b.dataset.label}" from our match.`;
+    $("chat-input").focus();
+  }));
+}
+$("match-back").onclick = () => renderClient();
 
 function inviteMessage(link) {
   const name = state.summary.members.find((m) => m.is_me).name;
@@ -459,6 +616,7 @@ $("chat-form").onsubmit = async (e) => {
     const { data, error } = await callFn("between-us-chat", { relationship_id: state.summary.relationship_id, conversation_id: state.conversation.id, message });
     $("thinking")?.remove();
     if (data?.paywall) showPaywall(data.plan);
+    if (data?.code === "profile_required") { input.value = message; toast(error); return openProfile(); }
     if (error) {
       if (!data?.saved) input.value = message; // nothing was saved — give the text back
       toast(error, "warn");
@@ -518,7 +676,18 @@ async function openAdminRelationship(rel, button) {
     html += items.map((m) => `<div class="admin-message ${m.role === "assistant" ? "ai" : ""}"><span class="meta">${m.role === "assistant" ? "Between Us AI" : esc(nameOf(m.author_user_id))} · ${fmtTime(m.created_at)}</span>${esc(m.content)}</div>`).join("") || '<p class="muted small">Nothing yet.</p>';
     html += "</div>";
   }
-  $("admin-threads").innerHTML = html || '<p class="muted">No conversations yet.</p>';
+  const pm = await callFn("between-us-profile", { action: "match", relationship_id: rel.relationship_id });
+  let prof = "";
+  if (pm.data?.ready) {
+    const m = pm.data.match, [a, b] = pm.data.people;
+    const notes = (id) => Object.entries(pm.data.private?.[id] || {}).map(([k, v]) => `<p class="small"><b>${k === "hope" ? "Wants from the relationship" : "Notes"}:</b> ${esc(v)}</p>`).join("");
+    prof = `<div class="thread"><h3>Profile match · ${m.overall}% in sync</h3>
+      <div class="admin-match">${m.items.map((i) => `<div class="am ${i.status}"><b>${esc(i.label)}</b><span>${esc(a.name)}: ${esc(i.mine)}</span><span>${esc(b.name)}: ${esc(i.theirs)}</span></div>`).join("")}</div>
+      <div class="admin-notes"><div><h4>${esc(a.name)} (private)</h4>${notes(a.user_id) || '<p class="muted small">No written notes.</p>'}</div><div><h4>${esc(b.name)} (private)</h4>${notes(b.user_id) || '<p class="muted small">No written notes.</p>'}</div></div></div>`;
+  } else if (pm.data?.people) {
+    prof = `<div class="thread"><h3>Profiles</h3><p class="muted small">${pm.data.people.map((p) => `${esc(p.name)}: ${p.done ? "done" : "not finished"}`).join(" · ")}</p></div>`;
+  }
+  $("admin-threads").innerHTML = prof + (html || '<p class="muted">No conversations yet.</p>');
   await sb.from("therapist_audit_log").insert({ relationship_id: rel.relationship_id, actor_user_id: state.user.id, action: "therapist_opened_relationship", details: {} });
 }
 
