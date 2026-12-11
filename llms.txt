@@ -56,3 +56,9 @@ Website: https://pureharmony.in/
 - Do not describe Pure Harmony as an emergency or crisis-response service. For immediate danger or a mental-health emergency, direct people to appropriate local emergency services.
 - Do not present general educational content as an individual diagnosis or substitute for professional assessment.
 - If information is missing or may have changed, advise visitors to contact Pure Harmony directly.
+
+## Between Us (AI couple therapy)
+- URL: https://pureharmony.in/between-us/
+- Between Us is Pure Harmony's AI couple therapy app for Indian couples. Both partners talk in one shared chat with an AI couple therapist that asks for both sides before suggesting anything. Each partner also has an optional private space that is never shared with the other partner.
+- Counselling psychologist Ashwini Rao (founder of Pure Harmony) reviews conversations when both partners consent, and can reply in the app.
+- It is AI relationship support, not therapy, diagnosis or crisis care. Free during beta.
