@@ -23,10 +23,14 @@ const state = { user: null, summary: null, conversation: null, poll: null, authM
 /* ---------- small UI helpers ---------- */
 const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "admin-view"];
 function show(id) {
+  $("public-landing")?.classList.toggle("hidden", id !== "public-landing");
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
   if (id !== "conversation-view") stopPolling();
   window.scrollTo(0, 0);
 }
+function openBetweenUsAuth(){ show("auth-view"); }
+$("landing-start")?.addEventListener("click", openBetweenUsAuth);
+$("landing-start-bottom")?.addEventListener("click", openBetweenUsAuth);
 let toastTimer;
 function toast(text, kind = "") {
   const t = $("toast");
