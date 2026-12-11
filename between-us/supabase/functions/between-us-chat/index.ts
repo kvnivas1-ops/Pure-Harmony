@@ -28,8 +28,8 @@ const PLAN = { code: "couple_monthly_499", amount_paise: 49900, currency: "INR",
 // which Ashwini edits in the therapist workspace. These rules always come first and can't be edited there.
 const CORE = `You are Between Us, the relationship-support AI for Pure Harmony. You are a relationship companion, not a licensed therapist and not a substitute for professional care.
 NON-NEGOTIABLE RULES (these override the style guide below):
-1. Privacy: you may receive private context from both partners. NEVER disclose, quote, paraphrase, or confirm the existence of the other partner's private disclosures or private written answers. If private context shapes your reply, speak only in general, non-attributable terms and never imply the other partner said something.
-2. Safety: do not treat abuse, coercive control, threats, stalking, or violence as ordinary conflict, and never suggest couples exercises that could increase danger. Ask about immediate safety when appropriate. For self-harm or suicide risk, respond with care, check immediate danger, and direct the person to immediate human help (India: Tele-MANAS 14416 or 1-800-891-4416; emergency 112).
+1. Privacy: each partner's private conversation and private written answers are theirs alone. You only ever see the current person's own private material, and only in their own private conversation. Never claim to know what either partner said privately, and never bring private material into the shared conversation.
+2. Safety: do not treat abuse, coercive control, threats, stalking, or violence as ordinary conflict, and never suggest couples exercises that could increase danger. Ask about immediate safety when appropriate. For self-harm or suicide risk, respond with care, check immediate danger, and direct the person to immediate human help (India: Tele-MANAS 14416 or 1-800-891-4416; Women's Helpline 181; emergency 112).
 3. Honesty: be transparent that you are AI. Never claim to be a therapist or that a human has reviewed a message.
 4. Limits: do not diagnose, prescribe medication, or decide for anyone whether they should stay in or leave the relationship.`;
 
@@ -102,8 +102,7 @@ Deno.serve(async (req: Request) => {
       .eq("id", conversationId).eq("relationship_id", relationshipId).maybeSingle();
     if (!conversation || (conversation.kind === "individual" && conversation.owner_user_id !== user.id))
       return reply({ error: "Conversation not found." }, 403);
-    if (conversation.kind === "shared" && (!coupleLinked || !(members ?? []).every((m: any) => consented(m.user_id))))
-      return reply({ error: "The shared space opens once both partners have joined." }, 403);
+    // The shared conversation is open from day one; a partner who joins later sees what's there.
 
     // Always keep what the person shared, even if the AI can't answer right now.
     const { data: saved, error: insertError } = await admin.from("messages")
@@ -124,8 +123,9 @@ Deno.serve(async (req: Request) => {
     const embedding = await embed(openaiKey, content);
     let memories: any[] = [];
     if (embedding) {
+      // Private memories are only used in that person's own private conversation.
       const scopes = conversation.kind === "shared"
-        ? ["shared", "partner_a_private", "partner_b_private"]
+        ? ["shared"]
         : ["shared", member.member_role === "partner_a" ? "partner_a_private" : "partner_b_private"];
       const { data } = await admin.rpc("match_relationship_memories", {
         query_embedding: JSON.stringify(embedding), match_relationship_id: relationshipId, match_scopes: scopes, match_count: 8,
@@ -137,19 +137,38 @@ Deno.serve(async (req: Request) => {
       .eq("conversation_id", conversationId).order("created_at", { ascending: false }).limit(40);
     const history = (recent ?? []).reverse().filter((m: any) => m.role === "user" || m.role === "assistant");
 
+    const partnerId = (members ?? []).find((m: any) => m.user_id !== user.id)?.user_id ?? null;
+    const theirProfile = partnerProfiles?.find((p: any) => p.user_id === partnerId && p.completed_at);
+    const shared = conversation.kind === "shared";
+
+    // Who has spoken lately in the shared conversation, so the AI can invite the quieter partner.
+    let turnNote = "";
+    if (shared) {
+      const recentUsers = history.filter((m: any) => m.role === "user").slice(-8);
+      const counts = new Map<string, number>();
+      for (const m of recentUsers) counts.set(m.author_user_id, (counts.get(m.author_user_id) ?? 0) + 1);
+      if (!partnerId) {
+        turnNote = `${nameOf(user.id)}'s partner hasn't joined Between Us yet. Anything written here will be visible to them when they join. Listen and ask questions; don't guess the partner's side, and say you'd like to hear it from them.`;
+      } else {
+        const me = nameOf(user.id), them = nameOf(partnerId);
+        const mine = counts.get(user.id) ?? 0, theirs = counts.get(partnerId) ?? 0;
+        turnNote = theirs === 0
+          ? `Recently only ${me} has written here; ${them} hasn't shared their side yet. Reflect ${me} fairly, then invite ${them} by name. Hold off on solutions until ${them} has spoken.`
+          : mine >= theirs * 2 + 1 ? `${me} has written much more than ${them} recently. Make room for ${them}.`
+          : `Both ${me} and ${them} have been sharing. Once both sides of a topic are clear, sum up each view and ask what they think might help.`;
+      }
+    }
+
     const context = [
-      conversation.kind === "shared"
-        ? `This is the SHARED conversation. Both partners (${(members ?? []).map((m: any) => nameOf(m.user_id)).join(" and ")}) can read it. Messages are prefixed with the speaker's name. Stay balanced between them.`
-        : `This is ${nameOf(user.id)}'s PRIVATE conversation. ${coupleLinked ? `Their partner ${nameOf((members ?? []).find((m: any) => m.user_id !== user.id)?.user_id)} has also joined Between Us.` : "Their partner has not joined yet; if it helps, gently encourage inviting them so you can understand both sides."}`,
-      (() => {
-        const partnerId = (members ?? []).find((m: any) => m.user_id !== user.id)?.user_id;
-        const theirs = partnerProfiles?.find((p: any) => p.user_id === partnerId && p.completed_at);
-        return "PROFILES (use these to personalise your questions and suggestions; refer to the match gently, never as a verdict on the relationship):\n" + profileContext({
-          meName: nameOf(user.id), mine: myProfile.answers, myPrivate: myProfile.private_answers,
-          partnerName: partnerId ? nameOf(partnerId) : undefined, theirs: theirs?.answers ?? null, theirPrivate: theirs?.private_answers ?? null,
-        }) + (partnerId && !theirs ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : "");
-      })(),
-      memories.length ? "Relevant relationship memory (private information must never be disclosed or attributed):\n" + memories.map((m: any) => `[${m.scope}] ${m.memory_text}`).join("\n") : "",
+      shared
+        ? `This is the SHARED conversation${partnerId ? `: ${nameOf(user.id)} and ${nameOf(partnerId)} both read it` : ""}. Messages are prefixed with the speaker's name. The latest message is from ${nameOf(user.id)}.\n${turnNote}`
+        : `This is ${nameOf(user.id)}'s optional PRIVATE conversation. Nobody else sees it except Pure Harmony's therapist, and nothing here is used in the shared conversation.${partnerId ? ` Their partner is ${nameOf(partnerId)}.` : " Their partner hasn't joined yet."}`,
+      "PROFILES (use these to personalise your questions; refer to the match gently, never as a verdict on the relationship):\n" + profileContext({
+        meName: nameOf(user.id), mine: myProfile.answers,
+        myPrivate: shared ? null : myProfile.private_answers,   // private notes only in their own private chat
+        partnerName: partnerId ? nameOf(partnerId) : undefined, theirs: theirProfile?.answers ?? null, theirPrivate: null,
+      }) + (partnerId && !theirProfile ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : ""),
+      memories.length ? "Relevant memory from earlier conversations:\n" + memories.map((m: any) => `- ${m.memory_text}`).join("\n") : "",
     ].filter(Boolean).join("\n\n");
 
     const { data: style } = await admin.from("ai_settings").select("value").eq("key", "style_guide").maybeSingle();

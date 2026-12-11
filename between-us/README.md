@@ -5,7 +5,7 @@ Couples app at https://pureharmony.in/between-us/ (static, GitHub Pages) backed 
 ## How it works
 
 1. **Sign up** — name, email, password, therapist-review consent. Supabase emails a confirmation link that lands back on `/between-us/` already signed in, and the person's space is created automatically.
-2. **Share your side** — each partner has a private AI conversation from day one. They don't have to wait for the other person.
+2. **Shared conversation first** — after the profile, both partners land in their shared conversation (it exists from day one; a partner who joins later sees what's there). The AI gathers both sides before suggesting anything. Each partner also has an optional private space: nothing in it, including private memories and private profile notes, is ever used in the shared conversation.
 3. **Invite your partner** — one-time link (14 days), shareable by copy, WhatsApp, email or the phone's share sheet. Only the newest link works.
 4. **Partner joins** — opening the link shows who invited them, defaults to Create account, and the invite survives the confirmation email (even on another device). If the partner had already started a solo space, their private history is merged into the couple's space.
 5. **Profile & match** — before the AI replies, each partner fills a ~3-minute profile (likes, dislikes, romance, relaxing, ideal life, career, conflict style, plus two private free-text answers). Once both are done, both see a match page: overall % in sync, scores per area, where they're aligned, and what's worth talking about. Multiple-choice answers are visible to both partners on the match page; free-text answers stay private (the person, the AI, Ashwini). The AI gets both profiles and the match in every conversation.
