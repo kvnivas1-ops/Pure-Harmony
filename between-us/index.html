@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f2ea">
 <meta name="robots" content="noindex">
 <title>Between Us | Pure Harmony</title>
-<link rel="stylesheet" href="./styles.css?v=5">
+<link rel="stylesheet" href="./styles.css?v=7">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -41,7 +41,7 @@
           <label class="signup-only hidden">Your first name<input id="name" autocomplete="given-name" placeholder="What should we call you?"></label>
           <label>Email<input id="email" type="email" required autocomplete="email" placeholder="you@example.com"></label>
           <label class="pw-field">Password<input id="password" type="password" minlength="8" autocomplete="current-password" placeholder="At least 8 characters"></label>
-          <label class="consent-box signup-only hidden"><input id="consent" type="checkbox"><span>I understand Between Us is an AI support service, not therapy. I consent to my conversations being reviewed by Ashwini Rao, Pure Harmony's therapist. My partner won't see my private conversation.</span></label>
+          <label class="consent-box signup-only hidden"><input id="consent" type="checkbox"><span>I understand Between Us is an AI support service, not therapy. I consent to my conversations being reviewed by Ashwini Rao, Pure Harmony's therapist, who may also write to us in the app. My partner won't see my private conversation.</span></label>
           <button class="primary full" id="auth-submit" type="submit">Sign in</button>
           <p id="auth-message" class="notice" role="alert"></p>
           <p class="switch-row"><button type="button" class="text-btn" id="forgot-link">Forgot password?</button><button type="button" class="text-btn hidden" id="back-to-login">Back to sign in</button></p>
@@ -76,7 +76,7 @@
       <div class="panel narrow">
         <p class="eyebrow">BEFORE WE BEGIN</p>
         <h2>Therapist review is part of Between Us</h2>
-        <p class="muted">Ashwini Rao, Pure Harmony's therapist, can review your private and shared conversations so a real person keeps an eye on how things are going. Your partner can never read your private conversation.</p>
+        <p class="muted">Ashwini Rao, Pure Harmony's therapist, can review your private and shared conversations and may write to you in them, so a real person keeps an eye on how things are going. Your partner can never read your private conversation.</p>
         <label class="checkline"><input type="checkbox" id="client-consent"><span>I consent to therapist review of my conversations as described above.</span></label>
         <button id="accept-consent" class="primary" type="button">I agree, continue</button>
         <p id="consent-message" class="notice"></p>
@@ -112,16 +112,11 @@
       <ol class="steps" id="steps"></ol>
 
       <div class="cards">
-        <article class="panel card" id="card-profile">
-          <p class="eyebrow">PROFILE &amp; MATCH</p>
-          <div id="profile-body"></div>
-        </article>
-
-        <article class="panel card" id="card-private">
-          <p class="eyebrow">YOUR PRIVATE SPACE</p>
-          <h2>Share your side</h2>
-          <p class="muted" id="private-copy">Talk through what's been happening. The AI listens, asks gentle follow-up questions and remembers context over time. Only you (and Ashwini) can see this.</p>
-          <button id="open-private" class="primary" type="button">Open my conversation</button>
+        <article class="panel card card-main" id="card-shared">
+          <p class="eyebrow">TOGETHER</p>
+          <h2>Your shared conversation</h2>
+          <p class="muted" id="shared-copy"></p>
+          <button id="open-shared" class="primary" type="button">Open our conversation</button>
         </article>
 
         <article class="panel card" id="card-partner">
@@ -129,11 +124,16 @@
           <div id="partner-body"></div>
         </article>
 
-        <article class="panel card" id="card-shared">
-          <p class="eyebrow">TOGETHER</p>
-          <h2>Talk it through together</h2>
-          <p class="muted" id="shared-copy"></p>
-          <button id="open-shared" class="secondary" type="button">Open shared conversation</button>
+        <article class="panel card" id="card-profile">
+          <p class="eyebrow">PROFILE &amp; MATCH</p>
+          <div id="profile-body"></div>
+        </article>
+
+        <article class="panel card" id="card-private">
+          <p class="eyebrow">OPTIONAL · JUST FOR YOU</p>
+          <h2>Private space</h2>
+          <p class="muted" id="private-copy"></p>
+          <button id="open-private" class="secondary" type="button">Open my private space</button>
         </article>
       </div>
 
@@ -145,8 +145,9 @@
       <div class="panel conversation">
         <div class="conversation-head">
           <div><p class="eyebrow" id="conversation-eyebrow">BETWEEN US AI</p><h2 id="conversation-title">Your conversation</h2><p class="muted small" id="conversation-note"></p></div>
-          <button id="back-home" class="text-btn" type="button">← Back</button>
+          <button id="back-home" class="text-btn" type="button">Our space</button>
         </div>
+        <div id="conv-banner" class="conv-banner hidden"></div>
         <div id="chat-log" class="chat-log" aria-live="polite"></div>
         <div id="paywall" class="paywall hidden"></div>
         <form id="chat-form" class="chat-form">
@@ -191,6 +192,6 @@
   </main>
   <footer><span>PURE HARMONY</span><span>Thoughtful support. Human oversight.</span></footer>
 </div>
-<script src="./app.js?v=5"></script>
+<script src="./app.js?v=7"></script>
 </body>
 </html>

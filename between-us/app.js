@@ -240,6 +240,8 @@ async function enterApp() {
       state.profilePrompted = true;
       return await openProfile();
     }
+    // Both partners land in the shared conversation.
+    if (fresh.members.find((m) => m.is_me)?.profile_done) return await openConversation("shared");
     await renderClient();
   } catch (err) {
     console.error(err);
@@ -285,42 +287,36 @@ async function renderClient() {
   show("client-view");
 
   const linked = !!partner;
-  const bothConsented = linked && partner.consented;
-  const iShared = me.private_messages > 0;
-  const partnerShared = linked && partner.private_messages > 0;
+  const sharedStarted = s.shared_messages > 0;
 
   $("client-title").textContent = `Hi ${me.name}.`;
   $("client-subtitle").textContent = !linked
-    ? "Start with your side whenever you're ready, and invite your partner so the AI can understand you both."
-    : !bothConsented ? `${partner.name} has joined. They just need to accept therapist review.`
-    : `You and ${partner.name} share this space. Your private conversations stay private.`;
-  $("status-pill").textContent = !linked ? (s.pending_invite ? "Invite sent" : "Waiting for your partner") : bothConsented ? "You're both here" : "Almost there";
+    ? "Start in your shared conversation whenever you're ready. Invite your partner so you can hear each other's side."
+    : `You and ${partner.name} share this space. Your private spaces stay private.`;
+  $("status-pill").textContent = !linked ? (s.pending_invite ? "Invite sent" : "Waiting for your partner") : "You're both here";
 
   const steps = [
     ["Your profile", me.profile_done],
-    ["Share your side", iShared],
     ["Invite your partner", linked || !!s.pending_invite],
-    [linked ? `${partner.name}'s profile` : "Partner's profile", linked && partner.profile_done],
-    ["See your match", me.profile_done && linked && partner.profile_done],
+    [linked ? `${partner.name} joins` : "Partner joins", linked && partner.profile_done],
+    ["Talk it through together", sharedStarted],
   ];
   const current = steps.findIndex(([, done]) => !done);
   $("steps").innerHTML = steps.map(([label, done], i) => `<li class="${done ? "done" : i === current ? "current" : ""}"><span>${done ? "✓" : i + 1}</span>${esc(label)}</li>`).join("");
 
-  $("private-copy").textContent = iShared
-    ? `You've shared ${me.private_messages} message${me.private_messages === 1 ? "" : "s"}. Pick up where you left off — the AI remembers.`
-    : "Talk through what's been happening. The AI listens, asks gentle follow-up questions and remembers context over time. Only you (and Ashwini) can see this.";
-  $("open-private").textContent = iShared ? "Continue my conversation" : "Start with my side";
-  $("open-private").onclick = () => me.profile_done ? openConversation("individual") : (toast("First, a 3-minute profile so the AI understands you."), openProfile());
+  const needProfile = (fn) => () => me.profile_done ? fn() : (toast("First, a 3-minute profile so the AI understands you."), openProfile());
+
+  $("shared-copy").textContent = linked
+    ? `Where you and ${partner.name} talk things through. The AI hears both of you out before suggesting anything, and never brings in what either of you said privately.`
+    : "Start here. Your partner will see this conversation when they join, so the AI can hear both sides.";
+  $("open-shared").onclick = needProfile(() => openConversation("shared"));
+
+  $("private-copy").textContent = `A space to think things through on your own before bringing something up together. Nothing here is shared with ${linked ? partner.name : "your partner"} or used in your shared conversation. Only Ashwini can review it.`;
+  $("open-private").textContent = me.private_messages > 0 ? "Continue privately" : "Open my private space";
+  $("open-private").onclick = needProfile(() => openConversation("individual"));
+
   renderProfileCard(me, partner);
-
   renderPartnerCard(s, partner);
-
-  $("card-shared").classList.toggle("locked", !bothConsented);
-  $("open-shared").disabled = !bothConsented;
-  $("shared-copy").textContent = bothConsented
-    ? `A conversation you and ${partner.name} can both read. The AI helps you hear each other — without revealing what either of you said privately.`
-    : "Opens once your partner has joined. Until then, your private conversation is the best place to start.";
-  $("open-shared").onclick = () => openConversation("shared");
 
   renderPlan();
 }
@@ -435,7 +431,7 @@ $("wiz-next").onclick = async () => {
   const partner = s.members.find((m) => !m.is_me);
   if (partner?.profile_done) { toast("Profile saved. Here's how you match.", "good"); return openMatch(); }
   toast("Profile saved. The AI will use it from your first message.", "good");
-  renderClient();
+  openConversation("shared");
 };
 
 /* ---------- Match ---------- */
@@ -484,11 +480,9 @@ function renderPartnerCard(s, partner) {
   const body = $("partner-body");
   if (partner) {
     body.innerHTML = `<h2>${esc(partner.name)} is here</h2>
-      <p class="muted">Joined ${fmtDate(partner.joined_at)}. ${partner.consented ? "" : "Waiting for them to accept therapist review. "}
-      ${partner.private_messages > 0 ? `They've started sharing their side${partner.last_active_at ? ` (last active ${fmtDate(partner.last_active_at)})` : ""}.` : "They haven't started their side yet — a gentle nudge can help."}</p>
-      ${partner.private_messages > 0 ? "" : `<button class="secondary" id="nudge" type="button">Send a nudge on WhatsApp</button>`}`;
-    const nudge = $("nudge");
-    if (nudge) nudge.onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`I've started sharing my side on Between Us. Whenever you're ready, add yours: ${APP_URL}`), "_blank");
+      <p class="muted">Joined ${fmtDate(partner.joined_at)}. ${partner.profile_done ? "Profile done." : "Their profile isn't finished yet."}${partner.last_active_at ? ` Last active ${fmtDate(partner.last_active_at)}.` : ""}</p>
+      <button class="secondary" id="nudge" type="button">Ask ${esc(partner.name)} to join the conversation</button>`;
+    $("nudge").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`I've started our conversation on Between Us. Have a look when you can and add your side: ${APP_URL}`), "_blank");
     return;
   }
   const saved = JSON.parse(localStorage.getItem("bu_last_invite_" + s.relationship_id) || "null");
@@ -556,15 +550,30 @@ async function openConversation(kind) {
   }
   if (!id) return toast("We couldn't open that conversation. Please refresh.", "warn");
   const partner = s.members.find((m) => !m.is_me);
+  const me = s.members.find((m) => m.is_me);
   state.conversation = { id, kind };
+  signedInChrome(me?.name);
   show("conversation-view");
   $("paywall").classList.add("hidden");
-  $("conversation-eyebrow").textContent = kind === "shared" ? "SHARED SPACE" : "YOUR PRIVATE SPACE";
-  $("conversation-title").textContent = kind === "shared" ? `You, ${partner?.name || "your partner"} and Between Us` : "Your side";
+  $("conversation-eyebrow").textContent = kind === "shared" ? "YOUR SHARED CONVERSATION" : "PRIVATE SPACE · OPTIONAL";
+  $("conversation-title").textContent = kind === "shared" ? (partner ? `${me.name} & ${partner.name}` : "Your shared conversation") : "Just for you";
   $("conversation-note").textContent = kind === "shared"
-    ? `${partner?.name || "Your partner"} can read everything here. Your private conversations stay private.`
-    : `Only you and Ashwini can read this.${partner ? ` ${partner.name} can't.` : ""}`;
-  $("chat-input").placeholder = kind === "shared" ? "Write something for both of you…" : "Tell me what's on your mind…";
+    ? (partner ? `You both read everything here. The AI hears both of you out before suggesting anything.` : `Your partner will see this conversation when they join.`)
+    : `Only you and Ashwini can read this. Nothing here is shared with ${partner ? partner.name : "your partner"} or used in your shared conversation.`;
+  const banner = $("conv-banner");
+  if (kind === "shared" && !partner) {
+    banner.innerHTML = `<span>The AI works best with both sides. Invite your partner to join this conversation.</span><button class="secondary small-btn" id="banner-invite" type="button">Invite your partner</button>`;
+  } else if (kind === "shared") {
+    banner.innerHTML = `<span>Waiting to hear from ${esc(partner.name)}?</span><button class="secondary small-btn" id="banner-nudge" type="button">Let ${esc(partner.name)} know on WhatsApp</button><button class="text-btn" id="banner-private" type="button">Private space (optional)</button>`;
+  } else {
+    banner.innerHTML = `<span>Ready to talk it through together?</span><button class="text-btn" id="banner-shared" type="button">Go to our shared conversation →</button>`;
+  }
+  banner.classList.remove("hidden");
+  $("banner-invite") && ($("banner-invite").onclick = () => renderClient().then(() => document.getElementById("card-partner").scrollIntoView({ behavior: "smooth" })));
+  $("banner-nudge") && ($("banner-nudge").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`I've written something in our Between Us conversation. Have a look when you can and add your side: ${APP_URL}`), "_blank"));
+  $("banner-private") && ($("banner-private").onclick = () => openConversation("individual"));
+  $("banner-shared") && ($("banner-shared").onclick = () => openConversation("shared"));
+  $("chat-input").placeholder = kind === "shared" ? "Write something for both of you…" : "Write privately…";
   await loadMessages();
   if (kind === "shared") state.poll = setInterval(() => !document.hidden && loadMessages(true), 7000);
   $("chat-input").focus();
@@ -579,10 +588,10 @@ async function loadMessages(quiet) {
   const shared = state.conversation.kind === "shared";
   const html = (data || []).map((m) => {
     const mine = m.role === "user" && m.author_user_id === state.user.id;
-    const who = m.role === "assistant" ? "Between Us" : mine ? "You" : names[m.author_user_id] || "Partner";
-    const cls = m.role === "assistant" ? "assistant" : mine ? "user" : "partner";
-    return `<div class="bubble ${cls}">${shared || m.role === "assistant" ? `<span class="who">${esc(who)}</span>` : ""}${esc(m.content)}</div>`;
-  }).join("") || `<div class="empty-chat"><p>${shared ? "This is your shared space. Try starting with something you appreciate about each other, then the thing you'd like to work on." : "Start wherever feels right — what's been on your mind lately?"}</p></div>`;
+    const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "Ashwini Rao · Pure Harmony counsellor" : mine ? "You" : names[m.author_user_id] || "Partner";
+    const cls = m.role === "assistant" ? "assistant" : m.role === "therapist" ? "therapist" : mine ? "user" : "partner";
+    return `<div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${esc(who)}</span>` : ""}${esc(m.content)}</div>`;
+  }).join("") || `<div class="empty-chat"><p>${shared ? "Start with whatever's on your mind. The AI will listen, then ask your partner for their side too before suggesting anything." : "Think out loud here. When you're ready, you can bring it to your shared conversation."}</p></div>`;
   if (html === lastRender && quiet) return;
   lastRender = html;
   const log = $("chat-log");
@@ -683,7 +692,7 @@ async function loadAdmin() {
   $("stat-active").textContent = list.filter((x) => (x.partners || []).length === 2).length;
   $("couple-list").innerHTML = list.map((r) => {
     const names = (r.partners || []).map((p) => p.name).join(" & ") + ((r.partners || []).length < 2 ? " (partner not joined)" : "");
-    return `<button class="couple-item" data-id="${r.relationship_id}" type="button"><strong>${esc(names)}</strong><small>${r.message_count} messages · ${r.last_message_at ? "active " + fmtDate(r.last_message_at) : "started " + fmtDate(r.created_at)}</small></button>`;
+    return `<button class="couple-item" data-id="${r.relationship_id}" type="button"><strong>${esc(names)}</strong><small>${r.message_count} messages · ${r.last_message_at ? "active " + fmtDate(r.last_message_at) : "started " + fmtDate(r.created_at)}</small>${r.new_since_seen > 0 ? `<span class="new-badge">${r.new_since_seen} new</span>` : ""}</button>`;
   }).join("") || '<p class="muted">No couples yet.</p>';
   document.querySelectorAll(".couple-item").forEach((b) => (b.onclick = () => openAdminRelationship(list.find((r) => r.relationship_id === b.dataset.id), b)));
 }
@@ -699,10 +708,17 @@ async function openAdminRelationship(rel, button) {
   $("admin-couple-title").textContent = partners.map((p) => p.name).join(" & ");
   $("admin-couple-meta").innerHTML = partners.map((p) => `${esc(p.name)} · ${esc(p.email || "")} · joined ${fmtDate(p.joined_at)}`).join("<br>");
   let html = "";
-  for (const c of convos || []) {
+  const ordered = [...(convos || [])].sort((x, y) => (x.kind === "shared" ? -1 : 0) - (y.kind === "shared" ? -1 : 0));
+  for (const c of ordered) {
     const items = (msgs || []).filter((m) => m.conversation_id === c.id);
-    html += `<div class="thread"><h3>${c.kind === "shared" ? "Shared conversation" : `${esc(nameOf(c.owner_user_id))} · private`} <small>${items.filter((m) => m.role === "user").length} messages</small></h3>`;
-    html += items.map((m) => `<div class="admin-message ${m.role === "assistant" ? "ai" : ""}"><span class="meta">${m.role === "assistant" ? "Between Us AI" : esc(nameOf(m.author_user_id))} · ${fmtTime(m.created_at)}</span>${esc(m.content)}</div>`).join("") || '<p class="muted small">Nothing yet.</p>';
+    const title = c.kind === "shared" ? "Shared conversation" : `${esc(nameOf(c.owner_user_id))} · private space`;
+    const audience = c.kind === "shared" ? partners.map((p) => esc(p.name)).join(" and ") : esc(nameOf(c.owner_user_id)) + " only";
+    html += `<div class="thread"><h3>${title} <small>${items.filter((m) => m.role === "user").length} messages</small></h3>`;
+    html += `<div class="admin-log">${items.map((m) => {
+      const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "You (Ashwini)" : esc(nameOf(m.author_user_id));
+      return `<div class="admin-message ${m.role === "assistant" ? "ai" : m.role === "therapist" ? "me" : ""}"><span class="meta">${who} · ${fmtTime(m.created_at)}</span>${esc(m.content)}</div>`;
+    }).join("") || '<p class="muted small">Nothing yet.</p>'}</div>`;
+    html += `<form class="admin-reply" data-conv="${c.id}"><textarea rows="2" maxlength="6000" placeholder="Write to ${audience}…" required></textarea><button class="primary" type="submit">Send as Ashwini</button></form>`;
     html += "</div>";
   }
   const pm = await callFn("between-us-profile", { action: "match", relationship_id: rel.relationship_id });
@@ -716,7 +732,20 @@ async function openAdminRelationship(rel, button) {
   } else if (pm.data?.people) {
     prof = `<div class="thread"><h3>Profiles</h3><p class="muted small">${pm.data.people.map((p) => `${esc(p.name)}: ${p.done ? "done" : "not finished"}`).join(" · ")}</p></div>`;
   }
-  $("admin-threads").innerHTML = prof + (html || '<p class="muted">No conversations yet.</p>');
+  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + prof;
+  document.querySelectorAll("#admin-threads .admin-log").forEach((l) => (l.scrollTop = l.scrollHeight));
+  document.querySelectorAll("#admin-threads .admin-reply").forEach((f) => (f.onsubmit = async (e) => {
+    e.preventDefault();
+    const ta = f.querySelector("textarea"), btn = f.querySelector("button");
+    const message = ta.value.trim();
+    if (!message) return;
+    busy(btn, true, "Sending…");
+    const { error } = await callFn("between-us-chat", { action: "therapist_post", conversation_id: f.dataset.conv, message });
+    busy(btn, false);
+    if (error) return toast(error, "warn");
+    toast("Sent. They'll see it in their conversation.", "good");
+    openAdminRelationship(rel, button);
+  }));
   await sb.from("therapist_audit_log").insert({ relationship_id: rel.relationship_id, actor_user_id: state.user.id, action: "therapist_opened_relationship", details: {} });
 }
 
