@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#f5f2ea">
 <meta name="robots" content="noindex">
 <title>Between Us | Pure Harmony</title>
-<link rel="stylesheet" href="./styles.css?v=4">
+<link rel="stylesheet" href="./styles.css?v=5">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -163,6 +163,14 @@
         <div><p class="eyebrow">PURE HARMONY · THERAPIST WORKSPACE</p><h1 id="admin-hello">Good to see you.</h1><p class="muted">Couples appear here once every partner in the space has consented to your review.</p></div>
         <span class="pill">Therapist access</span>
       </div>
+      <div class="admin-tabs"><button class="tab active" data-admin="couples" type="button">Couples</button><button class="tab" data-admin="ai" type="button">AI instructions</button></div>
+      <div id="admin-ai" class="panel hidden">
+        <div class="section-head"><div><p class="eyebrow">HOW THE AI ANSWERS</p><h2>AI instructions</h2></div><span class="muted small" id="ai-updated"></span></div>
+        <p class="muted">Tone, length, structure and what to focus on. Changes apply from the next AI reply. Privacy, safety and honesty rules are fixed underneath and always apply, whatever you write here.</p>
+        <textarea id="ai-guide" class="guide" spellcheck="true"></textarea>
+        <div class="row-actions"><button class="primary" id="ai-save" type="button">Save instructions</button><button class="text-btn" id="ai-reset" type="button">Restore the original draft</button><span class="notice" id="ai-message"></span></div>
+      </div>
+      <div id="admin-couples">
       <div class="stats">
         <div class="stat"><span>Spaces</span><strong id="stat-couples">0</strong></div>
         <div class="stat"><span>Waiting for partner</span><strong id="stat-pending">0</strong></div>
@@ -178,10 +186,11 @@
           </div>
         </div>
       </div>
+      </div>
     </section>
   </main>
   <footer><span>PURE HARMONY</span><span>Thoughtful support. Human oversight.</span></footer>
 </div>
-<script src="./app.js?v=4"></script>
+<script src="./app.js?v=5"></script>
 </body>
 </html>
