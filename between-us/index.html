@@ -65,13 +65,12 @@
           <div class="lp-chat-live"><img src="img/ashwini-avatar.webp" alt="" width="22" height="22"><span><i></i>Ashwini is reviewing</span></div>
         </div>
         <div class="lp-chat-body" id="lp-demo">
-          <div class="lp-msg me" data-who="Arjun" data-type="me"><b>Arjun</b>Every Sunday we drive to Amma's. She's been lonely since Appa retired, and I can't bring myself to say no.</div>
-          <div class="lp-msg partner" data-who="Meera"><b>Meera</b>I love her too. But I haven't had one Sunday to rest in two months, and we never get time for just us.</div>
-          <div class="lp-msg ai" data-who="Ashwini AI"><b><i class="lp-ai-dot"></i>Ashwini AI</b>Arjun, for many sons, saying no to a Sunday visit feels like saying no to Amma herself. That's guilt and love, not a choice between her and Meera. Meera, this sounds less about the visits and more about missing time that belongs only to the two of you. Both can be true at once.</div>
+          <div class="lp-msg me" data-who="Arjun" data-type="me"><b>Arjun</b>We need help with Sundays. Every week we drive to my parents' place. Amma's been lonely since Appa retired, and I can't bring myself to say no.</div>
+          <div class="lp-msg partner" data-who="Meera"><b>Meera</b>From my side: I love his parents, but I haven't had one Sunday to rest in two months. I just want some time that's only ours.</div>
+          <div class="lp-msg ai" data-who="Ashwini AI"><b><i class="lp-ai-dot"></i>Ashwini AI</b>Thank you both for laying it out. Arjun, for many sons, saying no to a Sunday visit feels like saying no to Amma herself. That's guilt and love, not a choice between her and Meera. Meera, this sounds less about the visits and more about missing time that belongs only to the two of you. Both can be true at once.</div>
           <div class="lp-msg human" data-who="Ashwini Rao"><b><img src="img/ashwini-avatar.webp" alt="" width="18" height="18">Ashwini Rao · Psychologist</b>You're both naming this so honestly. For this month, try alternating: one Sunday with Amma, one just for you two. Arjun, you could be the one to explain it to her.</div>
-          <div class="lp-typing" id="lp-typing" aria-hidden="true"><span></span><span></span><span></span><em></em></div>
         </div>
-        <div class="lp-composer" aria-hidden="true"><span id="lp-compose-text" data-placeholder="Write something for both of you…"></span><i class="lp-caret"></i><span class="lp-send"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div class="lp-composer" aria-hidden="true"><span id="lp-compose-text" data-placeholder="Message Ashwini AI…"></span><i class="lp-caret"></i><span class="lp-send"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
         <figcaption>Illustrative example</figcaption>
       </figure>
     </header>
@@ -351,47 +350,28 @@
   <footer><span>PURE HARMONY</span><span>Thoughtful support. Human oversight.</span></footer>
 </div>
 <script>
-// Hero demo: plays like a screen recording from Arjun's phone, then loops.
+// Hero demo: messages pop into the shared chat one by one, then it loops.
 (function () {
   const box = document.getElementById("lp-demo");
   if (!box || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   const msgs = [...box.querySelectorAll(".lp-msg")];
-  const typing = document.getElementById("lp-typing");
-  const label = typing.querySelector("em");
-  const field = document.getElementById("lp-compose-text");
-  const send = document.querySelector(".lp-send");
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   let running = true;
   document.addEventListener("visibilitychange", () => (running = !document.hidden));
   const until = async () => { while (!running) await wait(300); };
-  const reveal = (m) => { m.classList.remove("lp-pending"); m.classList.add("lp-in"); };
-
-  async function typeInto(text) {
-    field.classList.add("typing");
-    for (let i = 1; i <= text.length; i++) { await until(); const shown = text.slice(0, i); field.textContent = shown.length > 38 ? "…" + shown.slice(-37) : shown; await wait(text[i - 1] === " " ? 55 : 32); }
-    await wait(350);
-    send.classList.add("press"); await wait(220); send.classList.remove("press");
-    field.textContent = ""; field.classList.remove("typing");
-  }
-  async function othersTyping(who, ms) {
-    label.textContent = who + " is typing";
-    typing.classList.add("show"); box.appendChild(typing);
-    await wait(ms);
-    typing.classList.remove("show");
-  }
+  // Time to read the previous message before the next pops in.
+  const gap = { me: 2200, partner: 2600, ai: 4200, human: 0 };
   async function play() {
     for (;;) {
       msgs.forEach((m) => { m.classList.add("lp-pending"); m.classList.remove("lp-in"); });
-      await wait(700);
+      await wait(600);
       for (const m of msgs) {
         await until();
-        const text = m.childNodes[m.childNodes.length - 1].textContent;
-        if (m.dataset.type === "me") await typeInto(text);
-        else await othersTyping(m.dataset.who, m.classList.contains("ai") ? 1700 : 1500);
-        reveal(m);
-        await wait(m.classList.contains("ai") ? 2600 : 1300);
+        m.classList.remove("lp-pending"); m.classList.add("lp-in");
+        const kind = ["me", "partner", "ai", "human"].find((k) => m.classList.contains(k));
+        await wait(gap[kind] || 2000);
       }
-      await wait(8000);
+      await wait(9000);
       box.classList.add("lp-fade"); await wait(600); box.classList.remove("lp-fade");
     }
   }
