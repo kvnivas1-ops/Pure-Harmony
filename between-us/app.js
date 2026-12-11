@@ -28,9 +28,9 @@ function show(id) {
   if (id !== "conversation-view") stopPolling();
   window.scrollTo(0, 0);
 }
-function openBetweenUsAuth(){ show("auth-view"); }
-$("landing-start")?.addEventListener("click", openBetweenUsAuth);
-$("landing-start-bottom")?.addEventListener("click", openBetweenUsAuth);
+function openBetweenUsAuth(mode) { setAuthMode(mode); show("auth-view"); }
+document.querySelectorAll("[data-start]").forEach((b) => b.addEventListener("click", () => openBetweenUsAuth("signup")));
+document.querySelectorAll("[data-signin]").forEach((b) => b.addEventListener("click", () => openBetweenUsAuth("login")));
 let toastTimer;
 function toast(text, kind = "") {
   const t = $("toast");
