@@ -601,7 +601,7 @@ async function loadMessages(quiet) {
   const shared = state.conversation.kind === "shared";
   const html = (data || []).map((m) => {
     const mine = m.role === "user" && m.author_user_id === state.user.id;
-    const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "Ashwini Rao · Pure Harmony counsellor" : mine ? "You" : names[m.author_user_id] || "Partner";
+    const who = m.role === "assistant" ? "Ashwini AI" : m.role === "therapist" ? "Ashwini Rao · Psychologist" : mine ? "You" : names[m.author_user_id] || "Partner";
     const cls = m.role === "assistant" ? "assistant" : m.role === "therapist" ? "therapist" : mine ? "user" : "partner";
     return `<div class="row ${cls}"><div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${m.role === "assistant" ? '<i class="ai-dot"></i>' : ""}${esc(who)}</span>` : ""}${esc(m.content)}</div></div>`;
   }).join("") || `<div class="empty-chat"><h3>${shared ? "What's on your minds?" : "Just for you"}</h3><p>${shared ? "Start with whatever's on your mind. The AI will listen, then ask your partner for their side too before suggesting anything." : "Think out loud here. When you're ready, you can bring it to your shared conversation."}</p></div>`;
@@ -634,7 +634,7 @@ $("chat-form").onsubmit = async (e) => {
   input.disabled = btn.disabled = true;
   const log = $("chat-log");
   log.querySelector(".empty-chat")?.remove();
-  log.insertAdjacentHTML("beforeend", `<div class="row user"><div class="bubble user">${state.conversation.kind === "shared" ? '<span class="who">You</span>' : ""}${esc(message)}</div></div><div class="row assistant" id="thinking"><div class="bubble assistant thinking"><span class="who"><i class="ai-dot"></i>Between Us AI</span><span class="dots"><i></i><i></i><i></i></span></div></div>`);
+  log.insertAdjacentHTML("beforeend", `<div class="row user"><div class="bubble user">${state.conversation.kind === "shared" ? '<span class="who">You</span>' : ""}${esc(message)}</div></div><div class="row assistant" id="thinking"><div class="bubble assistant thinking"><span class="who"><i class="ai-dot"></i>Ashwini AI</span><span class="dots"><i></i><i></i><i></i></span></div></div>`);
   log.scrollTop = log.scrollHeight;
   try {
     const { data, error } = await callFn("between-us-chat", { relationship_id: state.summary.relationship_id, conversation_id: state.conversation.id, message });
@@ -730,7 +730,7 @@ async function openAdminRelationship(rel, button) {
     const audience = c.kind === "shared" ? partners.map((p) => esc(p.name)).join(" and ") : esc(nameOf(c.owner_user_id)) + " only";
     html += `<div class="thread"><h3>${title} <small>${items.filter((m) => m.role === "user").length} messages</small></h3>`;
     html += `<div class="admin-log">${items.map((m) => {
-      const who = m.role === "assistant" ? "Between Us AI" : m.role === "therapist" ? "You (Ashwini)" : esc(nameOf(m.author_user_id));
+      const who = m.role === "assistant" ? "Ashwini AI" : m.role === "therapist" ? "You (Ashwini)" : esc(nameOf(m.author_user_id));
       return `<div class="admin-message ${m.role === "assistant" ? "ai" : m.role === "therapist" ? "me" : ""}"><span class="meta">${who} · ${fmtTime(m.created_at)}</span>${esc(m.content)}</div>`;
     }).join("") || '<p class="muted small">Nothing yet.</p>'}</div>`;
     html += `<form class="admin-reply" data-conv="${c.id}"><textarea rows="2" maxlength="6000" placeholder="Write to ${audience}…" required></textarea><button class="primary" type="submit">Send as Ashwini</button></form>`;
