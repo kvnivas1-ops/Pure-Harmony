@@ -184,6 +184,24 @@ Deno.serve(async (req: Request) => {
       }
     }
 
+    // Agreements and recent daily check-ins (both are visible to both partners, so safe in either conversation).
+    const { data: agreements } = await admin.from("bu_agreements").select("text,source")
+      .eq("relationship_id", relationshipId).eq("status", "active").order("created_at").limit(20);
+    const since = new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 10);
+    const { data: checkins } = await admin.from("bu_checkins").select("user_id,day,mood,note")
+      .eq("relationship_id", relationshipId).gte("day", since).order("day", { ascending: false }).limit(8);
+    const agreementBlock = (agreements ?? []).length
+      ? "AGREEMENTS the couple have saved together (treat these as decisions they've made; refer back to them when relevant, notice gently if something seems to go against one, and never pressure them):\n" +
+        agreements!.map((a: any) => `- ${a.text}${a.source === "ashwini" || a.source === "ashwini_suggested" ? " (from Ashwini)" : ""}`).join("\n")
+      : "";
+    const checkinBlock = (checkins ?? []).length
+      ? "RECENT DAILY CHECK-INS (moods they shared with each other; use only as gentle background, don't quote them back unprompted):\n" +
+        checkins!.map((c: any) => `- ${nameOf(c.user_id)}, ${c.day}: ${c.mood}${c.note ? ` — "${String(c.note).slice(0, 200)}"` : ""}`).join("\n")
+      : "";
+    const agreementHint = shared
+      ? "If the two of them land on a clear, specific decision together, you may suggest once that they save it to their agreements board (there's a \"Save as agreement\" link under your message)."
+      : "";
+
     const context = [
       shared
         ? `This is the SHARED conversation${partnerId ? `: ${nameOf(user.id)} and ${nameOf(partnerId)} both read it` : ""}. Messages are prefixed with the speaker's name. The latest message is from ${nameOf(user.id)}.\n${turnNote}`
@@ -195,6 +213,9 @@ Deno.serve(async (req: Request) => {
       }) + (partnerId && !theirProfile ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : ""),
       ashwiniInThread ? "Ashwini Rao, Pure Harmony's counsellor (a real person), has written in this conversation; her messages are marked \"Ashwini (counsellor)\". Follow her lead: support and build on what she suggested, never contradict or override her, and don't repeat what she already said. If she asked the couple to do something, help them do it." : "",
       questionNote,
+      agreementBlock,
+      checkinBlock,
+      agreementHint,
       memories.length ? "Relevant memory from earlier conversations:\n" + memories.map((m: any) => `- ${m.memory_text}`).join("\n") : "",
     ].filter(Boolean).join("\n\n");
 

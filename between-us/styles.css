@@ -392,3 +392,80 @@ body.in-chat footer{display:none}
 .lp-chat figcaption{padding:0 16px 10px}
 @media(max-width:760px){.lp-chat-body{height:400px}.lp-msg.ai{max-width:100%}}
 @media(prefers-reduced-motion:reduce){.lp-typing{display:none!important}}
+
+/* ---------- Today: check-in + question ---------- */
+.today-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+.card-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.card-top .eyebrow{margin:0}
+.streak{font-size:12px;font-weight:700;color:#a4642b;background:#fbefe2;border-radius:20px;padding:4px 10px}
+.today-grid .panel h2{font-size:22px;line-height:1.3}
+.moods{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:6px 0 10px}
+.mood{display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid var(--line);background:#fffefb;border-radius:12px;padding:10px 4px;font:600 11px 'DM Sans',sans-serif;color:var(--muted);cursor:pointer;transition:.15s}
+.mood span{font-size:22px;line-height:1}
+.mood:hover{border-color:#b9cbbf}
+.mood.on{border-color:var(--green);background:var(--green2);color:var(--green)}
+.checkin-form,.agreement-form{display:flex;gap:8px;margin:4px 0 6px}
+.checkin-form input,.agreement-form input{flex:1;margin:0}
+.checkin-form .primary,.agreement-form .secondary{margin:0!important;padding:11px 16px}
+.partner-checkin{margin-top:auto;padding-top:12px;border-top:1px solid var(--line)}
+.partner-checkin p{margin:4px 0 0}
+.pc{display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.pc-emoji{font-size:26px;line-height:1}
+.pc p{color:var(--ink);font-size:14px;line-height:1.5}
+.q-form textarea{width:100%;box-sizing:border-box;margin:0}
+.q-form .primary{margin-top:10px!important}
+.answers{display:flex;flex-direction:column;gap:10px;margin:4px 0}
+.answer{border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.55;white-space:pre-wrap;background:#f6f4ee}
+.answer.mine{background:var(--green2)}
+.answer.waiting{color:var(--muted);background:#faf9f5;border:1px dashed var(--line)}
+.answer .who{display:block;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.text-btn.small{font-size:12px;padding:0}
+#q-talk{align-self:flex-start}
+
+/* ---------- Agreements ---------- */
+.agreements{margin-top:18px}
+.agreements .section-head h2{margin-bottom:4px}
+.agreement-list{list-style:none;padding:0;margin:12px 0;display:flex;flex-direction:column;gap:8px}
+.agreement{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:10px;background:#fffefb}
+.agreement.from-ashwini{border-left-color:var(--gold)}
+.agreement p{margin:0 0 3px;font-size:15px;line-height:1.45}
+.agreement small{color:var(--muted);font-size:11.5px}
+.agreement .text-btn{white-space:nowrap;color:var(--muted)}
+.retired{margin-top:6px}
+.retired summary{cursor:pointer;color:var(--muted);font-size:12px}
+.retired .agreement{opacity:.7;border-left-color:#cfd5cf}
+
+/* ---------- Book Ashwini ---------- */
+.book-card{margin-top:18px;display:flex;align-items:center;gap:18px;background:linear-gradient(180deg,#fdf8f0,#fffefa);border-color:#ecdcc4}
+.book-card h3{font-family:'Playfair Display';font-weight:500;font-size:22px;margin:2px 0 4px}
+.book-card p{margin:0}
+.book-card .eyebrow{margin-bottom:4px}
+.book-avatar{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px #ecdcc4}
+.wa-btn{margin:0 0 0 auto!important;text-decoration:none;white-space:nowrap;display:inline-flex;align-items:center}
+a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
+
+/* ---------- Save as agreement (chat) ---------- */
+.row{flex-wrap:wrap}
+.save-agree{flex-basis:100%;text-align:left;border:0;background:none;color:var(--muted);font:600 11.5px 'DM Sans',sans-serif;padding:4px 2px 0;cursor:pointer;opacity:.75}
+.row.therapist .save-agree,.row.assistant .save-agree{padding-left:2px}
+.save-agree:hover{color:var(--green);opacity:1}
+.agree-dialog{border:0;border-radius:16px;padding:24px;max-width:460px;width:calc(100% - 40px);box-shadow:var(--shadow);background:var(--paper)}
+.agree-dialog::backdrop{background:rgba(30,40,35,.35)}
+.agree-dialog h3{font-family:'Playfair Display';font-weight:500;font-size:22px;margin:0 0 6px}
+.agree-dialog textarea{width:100%;box-sizing:border-box;margin:10px 0 0}
+.dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+
+/* ---------- Ashwini's view of daily + agreements ---------- */
+.admin-daily{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-daily h4{margin:0 0 8px;font-size:13px}
+.admin-daily ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.admin-daily li{background:#faf9f5;border-radius:8px;padding:8px 10px;line-height:1.45}
+.admin-daily li small{color:var(--muted);display:block}
+
+@media(max-width:760px){
+  .today-grid,.admin-daily{grid-template-columns:1fr}
+  .moods{grid-template-columns:repeat(3,1fr)}
+  .book-card{flex-wrap:wrap}
+  .wa-btn{margin:4px 0 0!important;width:100%;justify-content:center}
+  .agreement{align-items:flex-start;flex-direction:column;gap:6px}
+}
