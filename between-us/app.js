@@ -330,6 +330,8 @@ async function renderClient() {
 
   renderProfileCard(me, partner);
   renderPartnerCard(s, partner);
+  renderToday(partner);
+  renderAgreements();
 
   renderPlan();
 }
@@ -552,6 +554,174 @@ async function renderPlan() {
     : `<div><p class="eyebrow">YOUR PLAN</p><h3>${esc(plan.label)} for the two of you</h3><p class="muted small">Sharing your side is always free. A pass unlocks AI replies once you're both here. No auto-renewal, and your history stays if you skip a month.</p></div><button class="primary" type="button" disabled>Payments coming soon</button>`;
 }
 
+/* ---------- Book a session with Ashwini (WhatsApp) ---------- */
+const ASHWINI_WHATSAPP = "919840761162";
+const bookLink = () => `https://wa.me/${ASHWINI_WHATSAPP}?text=${encodeURIComponent("Hey Ashwini, I am looking for couple therapy sessions")}`;
+document.querySelectorAll("[data-wa]").forEach((a) => (a.href = bookLink()));
+const nudgeLink = (text) => "https://wa.me/?text=" + encodeURIComponent(`${text} ${APP_URL}`);
+
+/* ---------- Today: check-in + question of the day ---------- */
+const MOODS = [["great", "😄", "Great"], ["good", "🙂", "Good"], ["okay", "😐", "Okay"], ["low", "😔", "Low"], ["stressed", "😩", "Stressed"], ["upset", "😠", "Upset"]];
+const moodOf = (k) => MOODS.find((m) => m[0] === k) || ["", "", k];
+const today = { data: null, picked: null, editing: false };
+
+async function renderToday(partner) {
+  const grid = document.querySelector(".today-grid");
+  const { data, error } = await sb.rpc("bu_today");
+  if (error || !data) { grid.classList.add("hidden"); return; }
+  grid.classList.remove("hidden");
+  today.data = data;
+  const pName = partner?.name;
+  const mine = data.my_checkin;
+  const picked = today.picked || mine?.mood;
+
+  $("streak").textContent = `🔥 ${data.streak} days in a row`;
+  $("streak").classList.toggle("hidden", (data.streak || 0) < 2);
+  $("moods").innerHTML = MOODS.map(([k, e, l]) => `<button type="button" role="radio" aria-checked="${picked === k}" class="mood ${picked === k ? "on" : ""}" data-mood="${k}"><span>${e}</span>${l}</button>`).join("");
+  $("moods").querySelectorAll(".mood").forEach((b) => (b.onclick = () => {
+    today.picked = b.dataset.mood;
+    $("moods").querySelectorAll(".mood").forEach((x) => { const on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-checked", on); });
+    $("checkin-form").classList.remove("hidden");
+    $("checkin-note").value = mine?.note || "";
+    $("checkin-note").focus();
+  }));
+  $("checkin-form").classList.toggle("hidden", !today.picked || today.picked === mine?.mood && !today.editing);
+  $("checkin-mine").innerHTML = mine
+    ? `You shared ${moodOf(mine.mood)[1]} <b>${esc(moodOf(mine.mood)[2])}</b>${mine.note ? ` · “${esc(mine.note)}”` : ""}. <button class="text-btn small" id="checkin-edit" type="button">Change</button>`
+    : pName ? `${esc(pName)} will see your check-in. It takes ten seconds.` : "Takes ten seconds. Your partner will see it once they join.";
+  $("checkin-edit") && ($("checkin-edit").onclick = () => { today.editing = true; today.picked = mine.mood; $("checkin-form").classList.remove("hidden"); $("checkin-note").value = mine.note || ""; $("checkin-note").focus(); });
+
+  const pc = data.partner_checkin;
+  $("partner-checkin").innerHTML = !partner
+    ? `<p class="muted small">Once your partner joins, you'll see how they're doing each day here.</p>`
+    : pc
+      ? `<div class="pc"><span class="pc-emoji">${moodOf(pc.mood)[1]}</span><div><b>${esc(pName)} is feeling ${esc(moodOf(pc.mood)[2].toLowerCase())}</b>${pc.day === data.day ? "" : ` <span class="muted small">(${pc.day === shiftDay(data.day, -1) ? "yesterday" : fmtDate(pc.day)})</span>`}${pc.note ? `<p>“${esc(pc.note)}”</p>` : ""}</div></div>`
+      : `<p class="muted small">${esc(pName)} hasn't checked in today. <a href="${nudgeLink(`I just did my Between Us check-in. How are you feeling today?`)}" target="_blank" rel="noopener">Ask how they're doing</a></p>`;
+
+  // Question of the day
+  const q = data.question;
+  $("q-text").textContent = q ? q.text : "No question today.";
+  const body = $("q-body");
+  if (!q) { body.innerHTML = ""; return; }
+  if (!data.my_answer || today.answerEditing) {
+    const hint = !partner ? "Your partner will be able to answer too once they join."
+      : data.partner_answered ? `${esc(pName)} has answered. Share yours to see what they said.`
+      : `You'll see ${esc(pName)}'s answer once you've both answered.`;
+    body.innerHTML = `<form id="q-form" class="q-form"><textarea id="q-answer" rows="3" maxlength="1000" placeholder="Your answer…" required>${esc(data.my_answer || "")}</textarea><button class="primary" type="submit">${data.my_answer ? "Update my answer" : "Share my answer"}</button></form><p class="muted small">${hint}</p>`;
+    $("q-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button");
+      busy(btn, true, "Sharing…");
+      const { error } = await sb.rpc("bu_answer_today", { p_answer: $("q-answer").value.trim() });
+      busy(btn, false);
+      if (error) return toast(error.message, "warn");
+      today.answerEditing = false;
+      renderToday(partner);
+    };
+    return;
+  }
+  const theirs = data.partner_answer;
+  body.innerHTML = `<div class="answers">
+      <div class="answer mine"><span class="who">You</span>${esc(data.my_answer)} <button class="text-btn small" id="q-edit" type="button">Edit</button></div>
+      ${!partner ? `<p class="muted small">Your partner will answer once they join.</p>`
+        : theirs ? `<div class="answer theirs"><span class="who">${esc(pName)}</span>${esc(theirs)}</div>`
+        : `<div class="answer waiting"><span class="who">${esc(pName)}</span>Hasn't answered yet. <a href="${nudgeLink(`Today's Between Us question is a good one. Answer it so we can see each other's answers:`)}" target="_blank" rel="noopener">Nudge on WhatsApp</a></div>`}
+    </div>
+    ${theirs ? `<button class="secondary" id="q-talk" type="button">Talk about it together</button>` : ""}`;
+  $("q-edit").onclick = () => { today.answerEditing = true; renderToday(partner); };
+  $("q-talk") && ($("q-talk").onclick = async () => {
+    await openConversation("shared");
+    $("chat-input").value = `About today's question, "${q.text}" — `;
+    growInput(); $("chat-input").focus();
+  });
+}
+const shiftDay = (d, n) => { const x = new Date(d + "T00:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
+
+$("checkin-form").onsubmit = async (e) => {
+  e.preventDefault();
+  if (!today.picked) return;
+  const btn = e.target.querySelector("button");
+  busy(btn, true, "Sharing…");
+  const { error } = await sb.rpc("bu_checkin", { p_mood: today.picked, p_note: $("checkin-note").value.trim() || null });
+  busy(btn, false);
+  if (error) return toast(error.message, "warn");
+  today.picked = null; today.editing = false;
+  toast("Check-in shared.", "good");
+  const partner = state.summary?.members.find((m) => !m.is_me);
+  renderToday(partner);
+};
+
+/* ---------- Agreements ---------- */
+function agreementBy(a, nameOfUser) {
+  const who = a.created_by === state.user?.id ? "you" : nameOfUser(a.created_by);
+  if (a.source === "ashwini") return "Added by Ashwini Rao";
+  if (a.source === "ashwini_suggested") return `Ashwini Rao's suggestion · saved by ${who}`;
+  if (a.source === "ashwini_ai") return `From Ashwini AI · saved by ${who}`;
+  return `Added by ${who}`;
+}
+async function renderAgreements() {
+  const rid = state.summary?.relationship_id;
+  if (!rid) return;
+  const { data, error } = await sb.from("bu_agreements").select("id,text,source,status,created_by,created_at,retired_at").eq("relationship_id", rid).order("created_at");
+  if (error) { $("card-agreements").classList.add("hidden"); return; }
+  $("card-agreements").classList.remove("hidden");
+  const names = Object.fromEntries((state.summary.members || []).map((m) => [m.user_id, m.name]));
+  const nameOfUser = (id) => names[id] || "your partner";
+  const active = (data || []).filter((a) => a.status === "active");
+  const retired = (data || []).filter((a) => a.status === "retired");
+  $("agreements-copy").textContent = active.length
+    ? "What you've decided together, in one place. Ashwini AI keeps these in mind when it replies."
+    : "Write down what you decide together, so neither of you has to remember who said what. You can also save a suggestion straight from your conversation.";
+  const item = (a, actionLabel, action) => `<li class="agreement ${a.source.startsWith("ashwini") ? "from-ashwini" : ""}"><div><p>${esc(a.text)}</p><small>${esc(agreementBy(a, nameOfUser))} · ${fmtDate(a.created_at)}</small></div><button class="text-btn small" type="button" data-id="${a.id}" data-act="${action}">${actionLabel}</button></li>`;
+  $("agreement-list").innerHTML = active.map((a) => item(a, "Done with this", "retire")).join("") || "";
+  $("retired-wrap").classList.toggle("hidden", !retired.length);
+  $("retired-summary").textContent = `${retired.length} past agreement${retired.length === 1 ? "" : "s"}`;
+  $("retired-list").innerHTML = retired.map((a) => item(a, "Bring back", "restore")).join("");
+  document.querySelectorAll("#card-agreements [data-act]").forEach((b) => (b.onclick = async () => {
+    const retire = b.dataset.act === "retire";
+    const { error } = await sb.from("bu_agreements").update({ status: retire ? "retired" : "active", retired_at: retire ? new Date().toISOString() : null }).eq("id", b.dataset.id);
+    if (error) return toast(error.message, "warn");
+    renderAgreements();
+  }));
+}
+async function addAgreement(text, source = "couple") {
+  const { error } = await sb.from("bu_agreements").insert({ relationship_id: state.summary.relationship_id, text, source, created_by: state.user.id });
+  if (error) { toast(error.message, "warn"); return false; }
+  return true;
+}
+$("agreement-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("agreement-input").value.trim();
+  if (text.length < 3) return;
+  const btn = e.target.querySelector("button");
+  busy(btn, true, "Adding…");
+  const ok = await addAgreement(text);
+  busy(btn, false);
+  if (ok) { $("agreement-input").value = ""; renderAgreements(); }
+};
+
+// Save a suggestion from the shared conversation as an agreement.
+let agreeSource = "ashwini_ai";
+function openAgreeDialog(text, source) {
+  agreeSource = source;
+  $("agree-dialog-text").value = text.length > 300 ? text.slice(0, 297).replace(/\s+\S*$/, "") + "…" : text;
+  $("agree-dialog").showModal();
+  $("agree-dialog-text").focus();
+}
+$("agree-cancel").onclick = () => $("agree-dialog").close();
+$("agree-dialog-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const text = $("agree-dialog-text").value.trim();
+  if (text.length < 3) return;
+  if (await addAgreement(text, agreeSource)) { $("agree-dialog").close(); toast("Saved to your agreements.", "good"); }
+};
+$("chat-log").addEventListener("click", (e) => {
+  const b = e.target.closest(".save-agree");
+  if (!b) return;
+  const m = state.messages?.[Number(b.dataset.i)];
+  if (m) openAgreeDialog(m.content, m.role === "therapist" ? "ashwini_suggested" : "ashwini_ai");
+});
+
 /* ---------- Conversations ---------- */
 async function openConversation(kind) {
   const s = await loadSummary();
@@ -577,9 +747,9 @@ async function openConversation(kind) {
   if (kind === "shared" && !partner) {
     banner.innerHTML = `<button class="chip-btn strong" id="banner-invite" type="button">Invite your partner</button>`;
   } else if (kind === "shared") {
-    banner.innerHTML = `<button class="chip-btn" id="banner-nudge" type="button" title="Let ${esc(partner.name)} know on WhatsApp">Nudge ${esc(partner.name)}</button><button class="chip-btn" id="banner-private" type="button" title="Your optional private space">Private space</button>`;
+    banner.innerHTML = `<button class="chip-btn" id="banner-nudge" type="button" title="Let ${esc(partner.name)} know on WhatsApp">Nudge ${esc(partner.name)}</button><button class="chip-btn" id="banner-private" type="button" title="Your optional private space">Private space</button><a class="chip-btn" href="${bookLink()}" target="_blank" rel="noopener" title="Book a session with the real Ashwini on WhatsApp">Book Ashwini</a>`;
   } else {
-    banner.innerHTML = `<button class="chip-btn strong" id="banner-shared" type="button">Shared conversation →</button>`;
+    banner.innerHTML = `<a class="chip-btn" href="${bookLink()}" target="_blank" rel="noopener" title="Book a session with the real Ashwini on WhatsApp">Book Ashwini</a><button class="chip-btn strong" id="banner-shared" type="button">Shared conversation →</button>`;
   }
   banner.classList.remove("hidden");
   $("banner-invite") && ($("banner-invite").onclick = () => renderClient().then(() => document.getElementById("card-partner").scrollIntoView({ behavior: "smooth" })));
@@ -599,11 +769,13 @@ async function loadMessages(quiet) {
   if (error) { if (!quiet) toast(error.message, "warn"); return; }
   const names = Object.fromEntries((state.summary?.members || []).map((m) => [m.user_id, m.name]));
   const shared = state.conversation.kind === "shared";
-  const html = (data || []).map((m) => {
+  state.messages = data || [];
+  const html = (data || []).map((m, i) => {
     const mine = m.role === "user" && m.author_user_id === state.user.id;
     const who = m.role === "assistant" ? "Ashwini AI" : m.role === "therapist" ? "Ashwini Rao · Psychologist" : mine ? "You" : names[m.author_user_id] || "Partner";
     const cls = m.role === "assistant" ? "assistant" : m.role === "therapist" ? "therapist" : mine ? "user" : "partner";
-    return `<div class="row ${cls}"><div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${m.role === "assistant" ? '<i class="ai-dot"></i>' : ""}${esc(who)}</span>` : ""}${esc(m.content)}</div></div>`;
+    const save = shared && (m.role === "assistant" || m.role === "therapist") ? `<button class="save-agree" type="button" data-i="${i}">+ Save as agreement</button>` : "";
+    return `<div class="row ${cls}"><div class="bubble ${cls}">${shared || m.role !== "user" ? `<span class="who">${m.role === "assistant" ? '<i class="ai-dot"></i>' : ""}${esc(who)}</span>` : ""}${esc(m.content)}</div>${save}</div>`;
   }).join("") || `<div class="empty-chat"><h3>${shared ? "What's on your minds?" : "Just for you"}</h3><p>${shared ? "Start with whatever's on your mind. The AI will listen, then ask your partner for their side too before suggesting anything." : "Think out loud here. When you're ready, you can bring it to your shared conversation."}</p></div>`;
   if (html === lastRender && quiet) return;
   lastRender = html;
@@ -747,7 +919,38 @@ async function openAdminRelationship(rel, button) {
   } else if (pm.data?.people) {
     prof = `<div class="thread"><h3>Profiles</h3><p class="muted small">${pm.data.people.map((p) => `${esc(p.name)}: ${p.done ? "done" : "not finished"}`).join(" · ")}</p></div>`;
   }
-  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + prof;
+  // Agreements + daily check-ins and answers
+  const since = new Date(Date.now() - 14 * 864e5).toISOString().slice(0, 10);
+  const [{ data: agr }, { data: chk }, { data: ans }, { data: qs }] = await Promise.all([
+    sb.from("bu_agreements").select("text,source,status,created_by,created_at").eq("relationship_id", rel.relationship_id).order("created_at"),
+    sb.from("bu_checkins").select("user_id,day,mood,note").eq("relationship_id", rel.relationship_id).gte("day", since).order("day", { ascending: false }),
+    sb.from("bu_daily_answers").select("user_id,day,question_id,answer").eq("relationship_id", rel.relationship_id).gte("day", since).order("day", { ascending: false }),
+    sb.from("bu_daily_questions").select("id,text"),
+  ]);
+  const qText = Object.fromEntries((qs || []).map((q) => [q.id, q.text]));
+  const srcLabel = (a) => a.source === "ashwini" ? "You added this" : a.source === "ashwini_suggested" ? `Your suggestion, saved by ${esc(nameOf(a.created_by))}` : a.source === "ashwini_ai" ? `From Ashwini AI, saved by ${esc(nameOf(a.created_by))}` : `Added by ${esc(nameOf(a.created_by))}`;
+  const activeAgr = (agr || []).filter((a) => a.status === "active");
+  let daily = `<div class="thread"><h3>Agreements <small>${activeAgr.length} active</small></h3>
+    <ul class="agreement-list">${activeAgr.map((a) => `<li class="agreement ${a.source.startsWith("ashwini") ? "from-ashwini" : ""}"><div><p>${esc(a.text)}</p><small>${srcLabel(a)} · ${fmtDate(a.created_at)}</small></div></li>`).join("") || '<p class="muted small">No agreements yet.</p>'}</ul>
+    <form class="agreement-form" id="admin-agree"><input maxlength="300" placeholder="Add an agreement for them, e.g. Ten-minute check-in every night before bed" required><button class="secondary" type="submit">Add as Ashwini</button></form></div>`;
+  const perPerson = (p) => {
+    const c = (chk || []).filter((x) => x.user_id === p.user_id).slice(0, 7);
+    const a = (ans || []).filter((x) => x.user_id === p.user_id).slice(0, 5);
+    return `<div><h4>${esc(p.name)}</h4><ul>${c.map((x) => `<li>${moodOf(x.mood)[1]} ${esc(moodOf(x.mood)[2])}${x.note ? ` · “${esc(x.note)}”` : ""}<small>${fmtDate(x.day)}</small></li>`).join("") || '<li class="muted">No check-ins in the last 2 weeks.</li>'}</ul>
+      ${a.length ? `<h4 style="margin-top:12px">Daily answers</h4><ul>${a.map((x) => `<li><small>${esc(qText[x.question_id] || "")} · ${fmtDate(x.day)}</small>${esc(x.answer)}</li>`).join("")}</ul>` : ""}</div>`;
+  };
+  daily += `<div class="thread"><h3>Daily check-ins <small>last 2 weeks</small></h3><div class="admin-daily">${partners.map(perPerson).join("")}</div></div>`;
+
+  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + daily + prof;
+  $("admin-agree").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector("input"), text = input.value.trim();
+    if (text.length < 3) return;
+    const { error } = await sb.from("bu_agreements").insert({ relationship_id: rel.relationship_id, text, source: "ashwini", created_by: state.user.id });
+    if (error) return toast(error.message, "warn");
+    toast("Added to their agreements.", "good");
+    openAdminRelationship(rel, button);
+  };
   document.querySelectorAll("#admin-threads .admin-log").forEach((l) => (l.scrollTop = l.scrollHeight));
   document.querySelectorAll("#admin-threads .admin-reply").forEach((f) => (f.onsubmit = async (e) => {
     e.preventDefault();
