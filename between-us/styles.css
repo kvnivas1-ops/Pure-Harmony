@@ -640,3 +640,6 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
   .tool-head .title{font-size:28px}
   .settings-fields{grid-template-columns:1fr}
 }
+
+.reflect-q{font-family:'Playfair Display';font-size:19px;line-height:1.5;margin:8px 0;color:var(--ink)}
+.cooldown h3{font-size:20px}
