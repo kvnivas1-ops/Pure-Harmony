@@ -316,13 +316,19 @@ async function renderClient() {
     ["Add to home screen", !!me.installed],
   ];
   const current = steps.findIndex(([, done]) => !done);
+  // Once onboarding is complete, the checklist (and partner card) step aside to save space.
+  const onboarded = current === -1;
+  $("steps").classList.toggle("hidden", onboarded);
+  $("card-partner").classList.toggle("hidden", onboarded);
+  $("status-pill").classList.toggle("hidden", onboarded);
   $("steps").innerHTML = steps.map(([label, done], i) => `<li class="${done ? "done" : i === current ? "current" : ""}"><span>${done ? "✓" : i + 1}</span>${esc(label)}</li>`).join("");
 
   const needProfile = (fn) => () => me.profile_done ? fn() : (toast("First, a 3-minute profile so the AI understands you."), openProfile());
 
+  $("shared-title").textContent = sharedStarted ? "Continue your shared conversation" : "Start your shared conversation";
   $("shared-copy").textContent = linked
-    ? `Where you and ${partner.name} talk things through. The AI hears both of you out before suggesting anything, and never brings in what either of you said privately.`
-    : "Start here. Your partner will see this conversation when they join, so the AI can hear both sides.";
+    ? `You and ${partner.name}, with Ashwini AI replying and the real Ashwini monitoring it.`
+    : "With Ashwini AI replying and the real Ashwini monitoring it. Your partner sees it when they join.";
   $("open-shared").onclick = needProfile(() => openConversation("shared"));
 
   $("private-copy").textContent = `A space to think things through on your own before bringing something up together. Nothing here is shared with ${linked ? partner.name : "your partner"} or used in your shared conversation. Only Ashwini can review it.`;
