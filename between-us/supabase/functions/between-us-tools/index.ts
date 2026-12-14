@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { describe } from "./profile.ts";
-// Deploy with ../_shared/profile.ts uploaded as ./profile.ts
+import { coupleContext } from "./couple.ts";
+// Deploy with ../_shared/profile.ts and ../_shared/couple.ts uploaded as ./profile.ts and ./couple.ts
 // AI tools for Between Us: Help me say this, family scripts + practice, decision guides,
 // fight repair, weekly surprise date, love-language challenges.
 // Secrets: OPENAI_API_KEY. Optional: BETWEEN_US_MODEL (default gpt-6-luna).
@@ -162,13 +163,23 @@ Deno.serve(async (req: Request) => {
     if (!Deno.env.get("OPENAI_API_KEY")) return fail("The AI isn't switched on yet. Please try again later.", 503);
     const busyMsg = "Ashwini AI couldn't answer just now. Please try again in a moment.";
 
+    // Everything Ashwini AI knows about this couple + Ashwini's approach, added to every tool's prompt.
+    const query = [body.text, body.situation, body.details, body.person, action === "date_current" || action === "date_swap" ? "dates they enjoyed, what they love doing together" : "",
+      action === "love_current" ? "how each partner feels loved, love challenges" : ""].filter(Boolean).join(" ").slice(0, 600);
+    let couplePromise: Promise<{ text: string }> | null = null; // loaded only when an AI call is actually made
+    const AI = async (system: string, userText: string, maxTokens?: number) => {
+      couplePromise ??= coupleContext(admin, rid, { key: Deno.env.get("OPENAI_API_KEY"), query: query || "their relationship", count: 6 });
+      const couple = await couplePromise;
+      return ai(couple.text ? `${system}\n\n${couple.text}\nUse what you know about them so this fits their marriage, not couples in general.` : system, userText, maxTokens);
+    };
+
     // ---------------- Help me say this ----------------
     if (action === "rephrase") {
       const text = String(body.text ?? "").trim();
       if (!text || text.length > 2000) return fail("Paste a message (under 2,000 characters).");
       const to = String(body.to ?? "partner");
       const toLabel = to === "partner" ? (pName ?? "my partner") : to === "mil" ? "my mother-in-law" : to === "fil" ? "my father-in-law" : to === "parent" ? "my parent" : "a family member";
-      const out = await ai(
+      const out = await AI(
         `Task: "Help me say this". ${myName} wants to send a message to ${toLabel} but is upset. Rewrite it so it is kind and won't start a fight, while keeping exactly what they mean and need. Don't water down the actual request, don't add apologies they didn't intend, don't add fake positivity, keep their language (English, Hinglish or Tanglish) and roughly their length or shorter. Use "I" statements, name the feeling and the specific request.
 Return JSON: {"gentle": "...", "clear": "...", "changed": "one short sentence on what you changed and why", "safety": false}
 "gentle" is warm and soft; "clear" is kind but direct and short. If the message suggests danger or self-harm, set "safety": true and write a short caring note in "changed".`,
@@ -181,7 +192,7 @@ Return JSON: {"gentle": "...", "clear": "...", "changed": "one short sentence on
     if (action === "script") {
       const person = String(body.person ?? "Amma").slice(0, 40), situation = String(body.situation ?? "").slice(0, 200), details = String(body.details ?? "").slice(0, 1500);
       if (!situation) return fail("Pick what you need to talk about.");
-      const out = await ai(
+      const out = await AI(
         `Task: write a short, respectful script for ${myName} to talk to ${person} (Indian family context) about: ${situation}. Their partner is ${pName ?? "their spouse"}.
 Keep respect and warmth for the elder, protect the couple's decision, and avoid blaming the spouse. Lines should sound natural for an Indian family (it's fine to use "Amma", "Appa", "Ma", "Papa" as given). Prefer the son or daughter speaking to their own parents where relevant.
 Return JSON: {"when": "best time and setting, one sentence", "opening": "the first 1–2 lines to say", "points": ["3–4 key lines to get across"], "reactions": [{"they": "a likely reaction", "you": "a calm reply"}, ... 3 items], "avoid": ["2–3 things not to say"], "close": "a warm line to end on"}`,
@@ -196,7 +207,7 @@ Return JSON: {"when": "best time and setting, one sentence", "opening": "the fir
       const transcript = (Array.isArray(body.transcript) ? body.transcript : []).slice(-24)
         .map((t: any) => `${t.role === "me" ? myName : person}: ${String(t.text ?? "").slice(0, 800)}`).join("\n");
       if (action === "practice") {
-        const out = await ai(
+        const out = await AI(
           `Role-play for practice. You play ${person}, an Indian ${/amma|ma|mom|mother|mummy|aai/i.test(person) ? "mother" : /appa|papa|dad|father|baba/i.test(person) ? "father" : "family elder"} (realistic, loving but set in their ways), talking with ${myName} about: ${situation}. ${details ? "Background: " + details : ""}
 Stay in character. Reply as ${person} would actually talk: short (1–3 sentences), natural, sometimes emotional (guilt, worry, "what will people say"), but never abusive or cruel. Start resistant; soften gradually if ${myName} stays calm, respectful and clear; push back harder if they are rude or vague. If there is no conversation yet, open as ${person} would when ${myName} says they want to talk.
 Return JSON: {"reply": "what ${person} says"}`,
@@ -205,7 +216,7 @@ Return JSON: {"reply": "what ${person} says"}`,
         return reply({ reply: out.reply });
       }
       if (!transcript) return fail("Practise a little first.");
-      const out = await ai(
+      const out = await AI(
         `Task: coach ${myName} after a practice conversation with ${person} about: ${situation}. Be encouraging and specific.
 Return JSON: {"went_well": ["2–3 specific things"], "try_next": ["2–3 specific things"], "better_line": "one line they could use next time"}`,
         transcript, 600);
@@ -222,7 +233,7 @@ Return JSON: {"went_well": ["2–3 specific things"], "try_next": ["2–3 specif
       if ((ans ?? []).length < 2) return fail("You'll get the summary once you've both answered.");
       const guide = DECISIONS[d.topic];
       const fmt = (a: any) => guide.questions.map((q) => `- ${q.q}\n  ${String(a.answers?.[q.id] ?? "(skipped)").slice(0, 1200)}`).join("\n");
-      const out = await ai(
+      const out = await AI(
         `Task: help a couple with a big decision: "${guide.title}". Both partners answered the same questions separately. Don't decide for them and don't pick a winner. Be fair to both, and make each person's reasons understandable to the other.
 Return JSON: {"agree": ["where you already agree, 2–4 items"], "differ": ["where you see it differently, 2–4 items, each fair to both"], "underneath": {"${myName}": "what seems to matter most to ${myName} underneath", "${pName}": "same for ${pName}"}, "options": [{"title": "...", "good": "...", "hard": "..."}, 3 options including at least one middle path], "family": "one line on handling parents/in-laws around this", "next_step": "one small concrete step to take together this week", "ashwini": true/false (true if this looks stuck or very high-stakes and a session with Ashwini would help)}`,
         `${myName}'s answers:\n${fmt(ans!.find((a: any) => a.user_id === user.id))}\n\n${pName}'s answers:\n${fmt(ans!.find((a: any) => a.user_id !== user.id))}\n\nProfiles: ${myName}: ${JSON.stringify(profOf(user.id))}\n${pName}: ${JSON.stringify(profOf(partnerId))}`, 1600);
@@ -249,7 +260,7 @@ Return JSON: {"agree": ["where you already agree, 2–4 items"], "differ": ["whe
       const since = new Date(Date.now() - 90 * 864e5).toISOString();
       const { data: past } = await admin.from("bu_repairs").select("theme,created_at").eq("relationship_id", rid).neq("id", r.id).in("status", ["ready", "done"]).gte("created_at", since);
       const pa = profOf(user.id), pb = profOf(partnerId);
-      const out = await ai(
+      const out = await AI(
         `Task: "We just had a fight" repair. ${myName} and ${pName} each wrote their side privately and have cooled down. Neither will ever see the other's raw words; they'll only see your fair version.
 For each partner, write a fair, blame-free version of the OTHER partner's side: what they experienced, felt and needed, in a way the reader can hear without getting defensive. Keep their real point; drop insults, exaggerations ("always", "never") and accusations. Use the profiles to explain why each might feel this way (e.g. how they handle conflict, what helps after an argument, how they feel loved). Don't reveal private details that aren't in their side.
 Then give each partner 1–2 sentences they could say to reopen the conversation (warm, owning their part, no "but"). Then one short repair step to do together (10–15 minutes, concrete, suited to an Indian home, e.g. a walk, chai on the balcony, each says one thing they appreciate and one thing they need).
@@ -289,7 +300,7 @@ Return JSON: {"theme": "...", "for_${"a"}": {"other_view": "for ${myName}: ${pNa
         const pastList = (ideas ?? []).map((i: any) => `- ${i.title}${i.rating ? ` (rated ${i.rating}/5)` : ""}${i.done_at ? "" : " (not done)"}`).join("\n");
         const pa = profOf(user.id), pb = profOf(partnerId);
         const month = new Date(Date.now() + IST).toLocaleString("en-IN", { month: "long", timeZone: "UTC" });
-        const out = await ai(
+        const out = await AI(
           `Task: plan this week's surprise date for a couple in ${rel.city}${rel.locality ? ` (they live around ${rel.locality})` : ""}, India. Budget: ${BUDGETS[rel.date_budget] ?? rel.date_budget} for the two of them. It's ${month}; consider weather and festivals.
 Make it feel special and specific to THEM, using their profiles (likes, ideal date, how they recharge, pet peeves, affection). Something they'd look forward to all week, not a generic "go to dinner".
 Accuracy: you may name well-known public landmarks, beaches, parks, heritage sites or neighbourhoods in ${rel.city}, but do NOT invent specific restaurants, cafés or businesses. Describe the kind of place instead ("a rooftop café in ${rel.locality || "your area"}"). Remind them to check timings if relevant.
@@ -321,7 +332,7 @@ Return JSON: {"title": "short, exciting name (max 8 words)", "plan": "the plan i
       const { data: existing } = await admin.from("bu_love_challenges").select("*").eq("user_id", user.id).eq("week_start", ws).maybeSingle();
       if (existing) return reply({ challenge: existing, incoming: inc });
       const { data: prev } = await admin.from("bu_love_challenges").select("title").eq("user_id", user.id).order("week_start", { ascending: false }).limit(6);
-      const out = await ai(
+      const out = await AI(
         `Task: a weekly love-language challenge for ${myName} to do for ${pName} this week (it's a surprise; ${pName} only sees progress). Build it from the profiles: how ${pName} feels most loved, what ${pName} enjoys and dislikes, and how ${myName} naturally shows love (stretch them gently toward ${pName}'s way).
 3 or 4 small, specific, doable tasks for a busy Indian couple (some home-based, little or no money needed; mindful of living with family if relevant). Not generic ("be nice"), not big gestures.
 Don't repeat recent challenges: ${(prev ?? []).map((p: any) => p.title).join("; ") || "none"}.

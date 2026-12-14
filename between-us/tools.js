@@ -186,6 +186,7 @@ window.renderToolsDashboard = (s, me, partner) => {
   renderRepairBanner();
   renderDate();
   renderLove();
+  window.renderMemoryCard?.();
 };
 document.querySelectorAll("[data-tool]").forEach((b) => (b.onclick = () => openTool(b.dataset.tool)));
 $("tool-back").onclick = () => { stopRepairTimers(); renderClient(); };
@@ -195,7 +196,7 @@ function openTool(name, arg) {
   window.track?.("tool_open", { tool: name });
   show("tool-view");
   $("tool-body").innerHTML = '<div class="spinner"></div>';
-  ({ repair: openRepair, say: openSay, family: openFamily, decide: openDecisions })[name]?.(arg);
+  ({ repair: openRepair, say: openSay, family: openFamily, decide: openDecisions, memory: window.openMemory })[name]?.(arg);
 }
 function toolHead(eyebrow, title, intro) {
   $("tool-eyebrow").textContent = eyebrow; $("tool-title").textContent = title; $("tool-intro").innerHTML = intro || "";
