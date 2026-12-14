@@ -203,8 +203,8 @@ async function renderRepairBanner() {
 }
 
 async function openRepair() {
-  toolHead("WE JUST HAD A FIGHT", "Let's cool down, then understand each other",
-    `Each of you writes your side privately. After 10 minutes to cool down, Ashwini AI shows each of you a fair, blame-free version of the other's side, and how to reopen the conversation. Your exact words are never shown to ${esc(partnerName())}.`);
+  toolHead("WE JUST HAD A FIGHT", "Two perspectives, not a right and a wrong",
+    `Each of you writes your side privately. Then you take 2 minutes to reflect while Ashwini AI shows each of you a fair, blame-free version of the other's side, and how to reopen the conversation. Your exact words are never shown to ${esc(partnerName())}.`);
   stopRepairTimers();
   const { data, error } = await sb.rpc("bu_repair_state");
   if (error) return ($("tool-body").innerHTML = `<p class="muted">${esc(error.message)}</p>`);
@@ -220,7 +220,7 @@ async function openRepair() {
   // Start
   if (!a) {
     body.innerHTML = `<div class="panel tool-panel repair-start">
-      <ol class="how3"><li><b>Write your side</b><span>Privately. What happened, what you felt, what you need.</span></li><li><b>Cool down 10 minutes</b><span>Breathe. Your body needs a few minutes to settle.</span></li><li><b>Understand each other</b><span>See a fair version of ${esc(partnerName())}'s side and words to reopen.</span></li></ol>
+      <ol class="how3"><li><b>Write your side</b><span>Privately. What happened, what you felt, what you need.</span></li><li><b>Reflect for 2 minutes</b><span>What might have made ${esc(partnerName())} react that way?</span></li><li><b>Understand each other</b><span>See a fair version of ${esc(partnerName())}'s side and words to reopen.</span></li></ol>
       <label class="field-label">What was it about? <span class="muted small">(a few words, optional, both of you see this)</span><input id="rp-topic" maxlength="120" placeholder="e.g. Sunday plans with Amma"></label>
       <button class="primary" id="rp-start" type="button">Start the repair</button>
       ${data.past ? `<p class="muted small">You've worked through ${data.past} fight${data.past > 1 ? "s" : ""} here before.</p>` : ""}
@@ -274,7 +274,7 @@ async function openRepair() {
       <p class="eyebrow">YOUR SIDE · PRIVATE</p>
       <p class="muted small">Write it honestly, even if it's messy. ${esc(partnerName())} will never see these exact words.</p>
       <textarea id="rp-side" rows="8" maxlength="3000" placeholder="What happened, from where you stood?\nWhat did you feel (hurt, ignored, embarrassed, tired…)?\nWhat do you need from ${esc(partnerName())}?"></textarea>
-      <div class="row-actions"><button class="primary" id="rp-submit" type="button">Save and start cooling down</button>${cancel}</div>
+      <div class="row-actions"><button class="primary" id="rp-submit" type="button">Share my side</button>${cancel}</div>
       <p class="muted small">${data.partner_submitted ? `${esc(partnerName())} has already written their side.` : nudge}</p></div>`;
     $("rp-submit").onclick = async () => {
       const side = $("rp-side").value.trim();
@@ -293,22 +293,25 @@ async function openRepair() {
   const readyAt = Math.max(Date.parse(data.mine.cool_until), data.partner_cool_until ? Date.parse(data.partner_cool_until) : 0);
   body.innerHTML = `${topic}<div class="panel tool-panel cooldown">
       <div class="breath"><div class="breath-ring"></div><span id="breath-word">Breathe in</span></div>
-      <div><p class="eyebrow">COOLING DOWN</p><h3 id="cool-left"></h3>
-      <p class="muted">Breathe in for 4, hold for 4, out for 6. Drink some water. If you can, step outside or sit somewhere quiet.</p>
+      <div><p class="eyebrow">2 MINUTES TO REFLECT · <span id="cool-left"></span></p>
+      <h3>Good that you've put your side into words.</h3>
+      <p>To be clear: in a fight, no one is right or wrong. There are just two perspectives. While I create a repair for the two of you, take 2 minutes to reflect:</p>
+      <p class="reflect-q">What might have made ${esc(partnerName())} react the way they did? What could they have been feeling, or needing, in that moment?</p>
       <p class="muted small" id="cool-partner"></p></div></div>
       <div class="panel tool-panel"><p class="eyebrow">WHAT YOU WROTE · ONLY YOU SEE THIS</p><p class="muted">${lines(data.mine.side)}</p>${cancel}</div>`;
   bindCancel(a.id);
   const words = ["Breathe in", "Hold", "Breathe out"]; let wi = 0;
   const tick = async () => {
     const myLeft = Date.parse(data.mine.cool_until) - Date.now();
-    $("cool-left").textContent = myLeft > 0 ? `${Math.ceil(myLeft / 60000)} minute${myLeft > 60000 ? "s" : ""} to go` : data.partner_submitted ? "Almost there" : "You've cooled down";
+    const sec = Math.max(0, Math.ceil(myLeft / 1000));
+    $("cool-left").textContent = myLeft > 0 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")} left` : data.partner_submitted ? "Your repair is almost ready" : "Done reflecting";
     $("cool-partner").innerHTML = data.partner_submitted
-      ? (Date.now() < readyAt ? `${esc(partnerName())} has written their side and is cooling down too.` : `Both of you are ready.`)
+      ? (Date.now() < readyAt ? `${esc(partnerName())} has written their side and is reflecting too.` : `Both of you are ready. Creating your repair…`)
       : `${esc(partnerName())} hasn't written their side yet. ${nudge}`;
-    $("breath-word").textContent = words[wi++ % 3];
   };
+  let n = 0;
   tick();
-  T.repairTimer = setInterval(tick, 4000);
+  T.repairTimer = setInterval(() => { tick(); if (n++ % 4 === 0) $("breath-word").textContent = words[wi++ % 3]; }, 1000);
   const check = async () => {
     const { data: d } = await sb.rpc("bu_repair_state");
     if (!d?.active) return openRepair();
@@ -320,7 +323,7 @@ async function openRepair() {
       openRepair();
     } else if (d.partner_submitted !== data.partner_submitted) { data.partner_submitted = d.partner_submitted; data.partner_cool_until = d.partner_cool_until; }
   };
-  T.repairPoll = setInterval(check, 15000);
+  T.repairPoll = setInterval(check, 5000);
   check();
 }
 function bindCancel(id) {

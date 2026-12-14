@@ -58,7 +58,7 @@ Razorpay, custom SMTP, data export/deletion, clinical safety escalation, privacy
   `rephrase` (Help me say this; nothing stored), `script`, `practice`, `practice_feedback`, `decision_topics`,
   `decision_summary`, `repair_generate`, `date_current`, `date_swap`, `love_current`.
 - **Fight repair:** `bu_repairs` + `bu_repair_sides`. Each side is private (RLS: own row or Ashwini). After both
-  have written and both 10-minute cool-downs pass, the AI writes a fair version of the other's side + an opener for
+  have written and both 2-minute reflection timers pass, the AI writes a fair version of the other's side + an opener for
   each, and a shared repair step. 3rd fight on the same theme in 90 days → suggests booking Ashwini.
 - **Family:** scripts and practice are generated on demand (not stored). Visits/festivals in `bu_family_visits`.
 - **Decisions:** `bu_decisions` + `bu_decision_answers`; partner's answers revealed only after you answer.
