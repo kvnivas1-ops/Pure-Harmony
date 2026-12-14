@@ -39,7 +39,7 @@
     .ph-bu-promo--sticky p{font-size:.82rem;line-height:1.55}
     .ph-bu-promo--sticky .ph-bu-promo__button{width:100%;justify-content:center}
     .ph-bu-promo--sticky .ph-bu-promo__note{font-size:.7rem}
-    @media(max-width:1450px) and (min-width:901px){.ph-bu-promo--sticky{right:12px;width:250px;padding:18px 16px}.ph-bu-promo--sticky h2{font-size:1.45rem}.ph-bu-promo--sticky p{font-size:.76rem}}
+    @media(max-width:1450px){.ph-bu-promo--sticky{position:relative;top:auto;right:auto;width:min(820px,calc(100% - 32px));margin:22px auto;padding:22px}}
     @media(max-width:900px){.ph-bu-promo--sticky{position:relative;top:auto;right:auto;width:min(820px,calc(100% - 32px));margin:22px auto;padding:22px}.ph-bu-promo{padding:24px 22px}}
     @media(max-width:600px){.ph-bu-promo{width:calc(100% - 28px);margin:24px auto;padding:22px 18px;border-radius:18px}.ph-bu-promo__eyebrow{font-size:.62rem}.ph-bu-promo h2{font-size:1.7rem}.ph-bu-promo p{font-size:.86rem}.ph-bu-promo__dismiss{top:9px;right:9px}}
     @media(prefers-reduced-motion:reduce){.ph-bu-promo__button{transition:none}}
