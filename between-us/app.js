@@ -254,8 +254,7 @@ async function enterApp() {
       state.profilePrompted = true;
       return await openProfile();
     }
-    // Both partners land in the shared conversation.
-    if (fresh.members.find((m) => m.is_me)?.profile_done) return await openConversation("shared");
+    // Home is "Our space"; the shared conversation is one tap away from there.
     await renderClient();
   } catch (err) {
     console.error(err);
@@ -449,7 +448,7 @@ $("wiz-next").onclick = async () => {
   const partner = s.members.find((m) => !m.is_me);
   if (partner?.profile_done) { toast("Profile saved. Here's how you match.", "good"); return openMatch(); }
   toast("Profile saved. The AI will use it from your first message.", "good");
-  openConversation("shared");
+  renderClient();
 };
 
 /* ---------- Match ---------- */
