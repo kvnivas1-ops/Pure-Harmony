@@ -1,7 +1,8 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { profileContext } from "./profile.ts";
-// Deploy with ../_shared/profile.ts uploaded as ./profile.ts
+import { coupleContext } from "./couple.ts";
+// Deploy with ../_shared/profile.ts and ../_shared/couple.ts uploaded as ./profile.ts and ./couple.ts
 
 // Secrets: OPENAI_API_KEY (required for AI replies)
 // Optional: BETWEEN_US_MODEL (default gpt-6-luna), BETWEEN_US_BILLING_ENABLED ("true" turns on the paywall)
@@ -202,7 +203,11 @@ Deno.serve(async (req: Request) => {
       ? "If the two of them land on a clear, specific decision together, you may suggest once that they save it to their agreements board (there's a \"Save as agreement\" link under your message)."
       : "";
 
+    // The couple story (built from everything they've done in the app) + Ashwini's approach.
+    const couple = await coupleContext(admin, relationshipId, { count: 0 });
+
     const context = [
+      couple.text,
       shared
         ? `This is the SHARED conversation${partnerId ? `: ${nameOf(user.id)} and ${nameOf(partnerId)} both read it` : ""}. Messages are prefixed with the speaker's name. The latest message is from ${nameOf(user.id)}.\n${turnNote}`
         : `This is ${nameOf(user.id)}'s optional PRIVATE conversation. Nobody else sees it except Pure Harmony's therapist, and nothing here is used in the shared conversation.${partnerId ? ` Their partner is ${nameOf(partnerId)}.` : " Their partner hasn't joined yet."}`,
@@ -244,7 +249,7 @@ Deno.serve(async (req: Request) => {
     // Every 6th message from this person, store a concise memory in the right scope.
     const { count: userCount } = await admin.from("messages").select("id", { count: "exact", head: true })
       .eq("conversation_id", conversationId).eq("role", "user");
-    if ((userCount ?? 0) % 6 === 0) {
+    if ((userCount ?? 0) % 4 === 0) {
       const source = [...history, { role: "assistant", content: answer }].slice(-14)
         .map((m: any) => `${m.role === "user" ? (conversation.kind === "shared" ? nameOf(m.author_user_id) : "Person") : m.role === "therapist" ? "Ashwini (counsellor)" : "AI"}: ${m.content}`).join("\n");
       const summary = await respond(openaiKey, [

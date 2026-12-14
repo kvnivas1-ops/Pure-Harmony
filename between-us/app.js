@@ -854,6 +854,8 @@ document.querySelectorAll(".admin-tabs .tab").forEach((t) => (t.onclick = () => 
   document.querySelectorAll(".admin-tabs .tab").forEach((x) => x.classList.toggle("active", x === t));
   $("admin-couples").classList.toggle("hidden", t.dataset.admin !== "couples");
   $("admin-ai").classList.toggle("hidden", t.dataset.admin !== "ai");
+  $("admin-approach").classList.toggle("hidden", t.dataset.admin !== "ai");
+  if (t.dataset.admin === "ai") window.loadApproach?.();
   $("admin-insights").classList.toggle("hidden", t.dataset.admin !== "insights");
   if (t.dataset.admin === "ai") loadGuide();
   if (t.dataset.admin === "insights") window.loadInsights?.();
@@ -952,7 +954,8 @@ async function openAdminRelationship(rel, button) {
   };
   daily += `<div class="thread"><h3>Daily check-ins <small>last 2 weeks</small></h3><div class="admin-daily">${partners.map(perPerson).join("")}</div></div>`;
 
-  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + daily + '<div id="admin-extras"></div>' + prof;
+  $("admin-threads").innerHTML = '<div id="admin-memory"></div>' + (html || '<p class="muted">No conversations yet.</p>') + daily + '<div id="admin-extras"></div>' + prof;
+  window.renderAdminMemory?.(rel);
   window.renderAdminExtras?.(rel, partners, nameOf);
   $("admin-agree").onsubmit = async (e) => {
     e.preventDefault();

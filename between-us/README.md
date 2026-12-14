@@ -65,3 +65,17 @@ Razorpay, custom SMTP, data export/deletion, clinical safety escalation, privacy
 - **Closeness:** `bu_date_ideas` (one per week; a new one unlocks Friday 6 PM IST; one swap per week) and
   `bu_love_challenges` (per partner per week; the receiver only sees progress via `bu_love_incoming`).
 - SQL for all of this: `supabase/tools-v1.sql`.
+
+## Couple memory (Dec 2026)
+
+Everything a couple does builds a memory that every AI feature reads. SQL: `supabase/couple-memory.sql`.
+- **Memory items** (`relationship_memories`, with `source`): chat summaries (every 4th message), daily questions both
+  answered, fight repairs (topic, theme, repair step, how each felt; never the private sides), decision summaries,
+  surprise dates done (rating + memory note), completed love challenges, and notes couples add themselves. DB triggers
+  create them; `hidden_at` lets couples "forget" an item.
+- **Couple story** (`bu_couple_memory.story`): a 150–250 word summary rebuilt by the `between-us-memory` function
+  whenever something new happened (also reads agreements, check-in patterns and family visits).
+- **Ashwini's approach** (`ai_settings.marriage_approach`): her principles, editable under AI instructions.
+- `_shared/couple.ts` → `coupleContext()` adds story + relevant memories + approach to the chat and every tool.
+  Deploy `between-us-chat`, `between-us-tools` and `between-us-memory` with `_shared/couple.ts` and `_shared/profile.ts`.
+- Couples see and edit it on "What Ashwini AI knows about you two"; Ashwini sees each couple's story in her dashboard.
