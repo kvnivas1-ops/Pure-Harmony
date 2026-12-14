@@ -27,6 +27,7 @@ function show(id) {
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
   document.body.classList.toggle("in-chat", id === "conversation-view");
   if (id !== "conversation-view") stopPolling();
+  window.updateNavInstall?.();
   window.scrollTo(0, 0);
 }
 function openBetweenUsAuth(mode) { setAuthMode(mode); show("auth-view"); }
