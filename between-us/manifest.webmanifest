@@ -1,0 +1,15 @@
+{
+  "name": "Between Us · Pure Harmony",
+  "short_name": "Between Us",
+  "description": "AI couple therapy for Indian couples, with psychologist Ashwini Rao.",
+  "id": "/between-us/",
+  "start_url": "/between-us/?source=homescreen",
+  "scope": "/between-us/",
+  "display": "standalone",
+  "background_color": "#f5f2ea",
+  "theme_color": "#f5f2ea",
+  "icons": [
+    { "src": "img/logo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/logo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
