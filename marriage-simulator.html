@@ -206,4 +206,6 @@ $("again").onclick=()=>{const u=new URL(location.href);u.search="";location.href
 function init(){if(invite){partnerMode=true;session=invite;const old=get();if(old&&old.partner){combined(old.first,old.partner);return}phase("Partner's round",0,"Choose your perspective");show("identity")}else{const id=p.get("s");if(id){session=id;const old=get();if(old&&old.partner)combined(old.first,old.partner);else show("waiting")}else show("welcome")}}
 init();
 })();
-</script></body></html>
+</script>
+<script defer src="assets/js/between-us-promo.js"></script>
+</body></html>
