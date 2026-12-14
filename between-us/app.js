@@ -638,6 +638,7 @@ async function renderToday(partner) {
     ${theirs ? `<button class="secondary" id="q-talk" type="button">Talk about it together</button>` : ""}`;
   $("q-edit").onclick = () => { today.answerEditing = true; renderToday(partner); };
   $("q-talk") && ($("q-talk").onclick = async () => {
+    window.track?.("talk_about_question");
     await openConversation("shared");
     $("chat-input").value = `About today's question, "${q.text}" — `;
     growInput(); $("chat-input").focus();
@@ -853,7 +854,9 @@ document.querySelectorAll(".admin-tabs .tab").forEach((t) => (t.onclick = () => 
   document.querySelectorAll(".admin-tabs .tab").forEach((x) => x.classList.toggle("active", x === t));
   $("admin-couples").classList.toggle("hidden", t.dataset.admin !== "couples");
   $("admin-ai").classList.toggle("hidden", t.dataset.admin !== "ai");
+  $("admin-insights").classList.toggle("hidden", t.dataset.admin !== "insights");
   if (t.dataset.admin === "ai") loadGuide();
+  if (t.dataset.admin === "insights") window.loadInsights?.();
 }));
 
 let guideDefault = "";

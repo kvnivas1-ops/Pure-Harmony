@@ -96,6 +96,7 @@ $("install-dialog-close").onclick = () => $("install-dialog").close();
 $("install-dialog-btn").onclick = async () => { $("install-dialog").close(); $("install-btn").onclick(); };
 $("install-btn").onclick = async () => {
   if (!T.installPrompt) return;
+  window.track?.("install_click");
   T.installPrompt.prompt();
   const { outcome } = await T.installPrompt.userChoice.catch(() => ({}));
   T.installPrompt = null;
@@ -164,7 +165,7 @@ $("settings-form").onsubmit = async (e) => {
     const { error } = await sb.rpc("bu_update_space", { p });
     if (error) throw error;
     Object.assign(T.s, p);
-    if (p.photo_url) applyAppIcon(p.photo_url, p.photo_192_url);
+    if (p.photo_url) { applyAppIcon(p.photo_url, p.photo_192_url); window.track?.("photo_added"); }
     $("settings-dialog").close();
     toast(pendingPhoto && T.me?.installed ? "Saved. To see the new icon, remove Between Us from your home screen and add it again." : "Saved.", "good");
     renderCouplePhoto(); renderInstall(); renderDate();
@@ -178,6 +179,7 @@ $("settings-form").onsubmit = async (e) => {
  * ===================================================================== */
 window.renderToolsDashboard = (s, me, partner) => {
   T.s = s; T.me = me; T.partner = partner;
+  window.track?.("app_open", { standalone: standalone() });
   if (s.photo_url) applyAppIcon(s.photo_url, s.photo_192_url);
   renderCouplePhoto();
   renderInstall();
@@ -190,6 +192,7 @@ $("tool-back").onclick = () => { stopRepairTimers(); renderClient(); };
 
 function openTool(name, arg) {
   stopRepairTimers();
+  window.track?.("tool_open", { tool: name });
   show("tool-view");
   $("tool-body").innerHTML = '<div class="spinner"></div>';
   ({ repair: openRepair, say: openSay, family: openFamily, decide: openDecisions })[name]?.(arg);
@@ -370,6 +373,7 @@ function openSay() {
     const { data, error } = await tool({ action: "rephrase", text, to: toV });
     busy(btn, false);
     if (error) return toast(error, "warn");
+    window.track?.("rephrase", { to: toV });
     $("say-out").innerHTML = (data.safety ? `<div class="callout callout-gold">${esc(data.changed)}<br>If you or anyone is unsafe, call 112 or the Women's Helpline 181. For mental-health support, Tele-MANAS 14416.</div>` : "") +
       data.versions.map((v, i) => `<div class="panel tool-panel say-version"><p class="eyebrow">${esc(v.label.toUpperCase())}</p><p class="big-read" id="say-v${i}">${lines(v.text)}</p>
         <div class="row-actions"><button class="secondary small-btn" data-copy="${i}" type="button">Copy</button><a class="primary small-btn" target="_blank" rel="noopener" href="${waShare(v.text)}">Send on WhatsApp</a></div></div>`).join("") +
@@ -416,6 +420,7 @@ function famScript() {
     const { data, error } = await tool({ action: "script", person: fam.person, situation: fam.situation, details: fam.details });
     busy(btn, false);
     if (error) return toast(error, "warn");
+    window.track?.("script", { situation: fam.situation });
     const s = data.script;
     $("fam-out").innerHTML = `<div class="panel tool-panel script">
       <p class="eyebrow">WHEN</p><p>${esc(s.when)}</p>
@@ -454,6 +459,7 @@ function famPractice() {
   $("pr-restart").onclick = () => { fam.transcript = []; famPractice(); };
   $("pr-feedback").onclick = async () => {
     const b = $("pr-feedback"); busy(b, true, "Thinking…");
+    window.track?.("practice_feedback");
     const { data, error } = await tool({ action: "practice_feedback", person: fam.person, situation: fam.situation, details: fam.details, transcript: fam.transcript });
     busy(b, false);
     if (error) return toast(error, "warn");
@@ -464,6 +470,7 @@ function famPractice() {
 async function practiceTurn() {
   const { data, error } = await tool({ action: "practice", person: fam.person, situation: fam.situation, details: fam.details, transcript: fam.transcript });
   if (error) { toast(error, "warn"); return famPractice(); }
+  if (fam.transcript.length === 0) window.track?.("practice", { situation: fam.situation });
   fam.transcript.push({ role: "them", text: data.reply });
   famPractice();
   $("pr-input")?.focus();
@@ -589,6 +596,7 @@ function decisionDetail(d, editing = false) {
         $("dc-sum").onclick = async () => {
           const b = $("dc-sum"); busy(b, true, "Reading both sides…");
           const { data, error } = await tool({ action: "decision_summary", decision_id: d.id });
+          if (!error) window.track?.("decision_summary", { topic: d.topic });
           busy(b, false);
           if (error) return toast(error, "warn");
           renderDecisionSummary(data.summary);
@@ -649,6 +657,7 @@ async function renderDate() {
   $("date-swap") && ($("date-swap").onclick = async (e) => {
     busy(e.target, true, "Planning another…");
     const { error } = await tool({ action: "date_swap" });
+    if (!error) window.track?.("date_swap");
     if (error) { busy(e.target, false); return toast(error, "warn"); }
     renderDate();
   });
