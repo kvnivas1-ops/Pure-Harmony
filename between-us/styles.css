@@ -650,3 +650,15 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
 .nav-install:hover{background:var(--green2)}
 .ni-short{display:none}
 @media(max-width:760px){.ni-long{display:none}.ni-short{display:inline}.nav-install{padding:7px 10px}#session-label{display:none}}
+
+/* Shared conversation: featured tile at the top of the tools */
+.tile-shared{grid-column:1/-1;flex-direction:row;align-items:center;gap:16px;padding:18px 20px;background:linear-gradient(120deg,#2f5a47,#3f7059);border-color:#2f5a47;color:#fff;box-shadow:0 8px 22px rgba(47,90,71,.22)}
+.tile-shared:hover{border-color:#2f5a47;box-shadow:0 10px 26px rgba(47,90,71,.3)}
+.tile-shared b{font-size:17px;color:#fff}
+.tile-shared small{color:#d7e6dc;font-size:13px}
+.tile-text{display:flex;flex-direction:column;gap:3px;flex:1}
+.tile-faces{display:flex;align-items:center;flex:none}
+.tile-faces .ai-dot{width:40px;height:40px;border-radius:50%;border:2px solid #fff;display:inline-block}
+.tile-faces img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #fff;margin-left:-12px}
+.tile-go{flex:none;background:#fff;color:var(--green);border-radius:20px;padding:8px 14px;font-weight:700;font-size:13px}
+@media(max-width:760px){.tile-shared{padding:16px}.tile-go{display:none}.tile-shared b{font-size:16px}}
