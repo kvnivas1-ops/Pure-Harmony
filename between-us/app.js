@@ -21,7 +21,7 @@ const fmtTime = (d) => new Date(d).toLocaleString(undefined, { day: "numeric", m
 const state = { user: null, summary: null, conversation: null, poll: null, authMode: "login", routing: false, recovery: false };
 
 /* ---------- small UI helpers ---------- */
-const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "admin-view"];
+const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "tool-view", "admin-view"];
 function show(id) {
   $("public-landing")?.classList.toggle("hidden", id !== "public-landing");
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
@@ -313,6 +313,7 @@ async function renderClient() {
     ["Invite your partner", linked || !!s.pending_invite],
     [linked ? `${partner.name} joins` : "Partner joins", linked && partner.profile_done],
     ["Talk it through together", sharedStarted],
+    ["Add to home screen", !!me.installed],
   ];
   const current = steps.findIndex(([, done]) => !done);
   $("steps").innerHTML = steps.map(([label, done], i) => `<li class="${done ? "done" : i === current ? "current" : ""}"><span>${done ? "✓" : i + 1}</span>${esc(label)}</li>`).join("");
@@ -332,6 +333,7 @@ async function renderClient() {
   renderPartnerCard(s, partner);
   renderToday(partner);
   renderAgreements();
+  window.renderToolsDashboard?.(s, me, partner);
 
   renderPlan();
 }
@@ -941,7 +943,8 @@ async function openAdminRelationship(rel, button) {
   };
   daily += `<div class="thread"><h3>Daily check-ins <small>last 2 weeks</small></h3><div class="admin-daily">${partners.map(perPerson).join("")}</div></div>`;
 
-  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + daily + prof;
+  $("admin-threads").innerHTML = (html || '<p class="muted">No conversations yet.</p>') + daily + '<div id="admin-extras"></div>' + prof;
+  window.renderAdminExtras?.(rel, partners, nameOf);
   $("admin-agree").onsubmit = async (e) => {
     e.preventDefault();
     const input = e.target.querySelector("input"), text = input.value.trim();

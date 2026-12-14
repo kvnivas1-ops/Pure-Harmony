@@ -1,0 +1,2 @@
+-- Applied to project erzsszeiijuzrnzxckge on 2026-12-14 as migrations between_us_tools_v1 and bu_space_summary_settings.
+-- See the Supabase migration history for the exact SQL.

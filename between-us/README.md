@@ -47,3 +47,21 @@ Free during beta. The planned model is a 30-day pass per couple (₹499, `subscr
 ## Still to do before a public launch
 
 Razorpay, custom SMTP, data export/deletion, clinical safety escalation, privacy/legal review, adversarial privacy testing of the shared-conversation prompt.
+
+## Tools release (Dec 2026)
+
+- **Home-screen app:** `manifest.webmanifest` + `sw.js` make the page installable. When a couple uploads their photo
+  (dashboard photo circle → settings), it's cropped to 512/192 px squares, stored in the public `couple-icons`
+  bucket under an unguessable path, and used as the home-screen icon (dynamic manifest + `apple-touch-icon`).
+  Installs are recorded with `bu_mark_installed()` (shown as step 5 and a setup card until done).
+- **Edge function `between-us-tools`** (deploy with `_shared/profile.ts` uploaded as `./profile.ts`). Actions:
+  `rephrase` (Help me say this; nothing stored), `script`, `practice`, `practice_feedback`, `decision_topics`,
+  `decision_summary`, `repair_generate`, `date_current`, `date_swap`, `love_current`.
+- **Fight repair:** `bu_repairs` + `bu_repair_sides`. Each side is private (RLS: own row or Ashwini). After both
+  have written and both 10-minute cool-downs pass, the AI writes a fair version of the other's side + an opener for
+  each, and a shared repair step. 3rd fight on the same theme in 90 days → suggests booking Ashwini.
+- **Family:** scripts and practice are generated on demand (not stored). Visits/festivals in `bu_family_visits`.
+- **Decisions:** `bu_decisions` + `bu_decision_answers`; partner's answers revealed only after you answer.
+- **Closeness:** `bu_date_ideas` (one per week; a new one unlocks Friday 6 PM IST; one swap per week) and
+  `bu_love_challenges` (per partner per week; the receiver only sees progress via `bu_love_incoming`).
+- SQL for all of this: `supabase/tools-v1.sql`.
