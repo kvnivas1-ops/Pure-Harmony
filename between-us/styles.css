@@ -706,3 +706,11 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
 .bar-cell .bar{flex:1;height:8px;background:#f0efe8;border-radius:4px;overflow:hidden;display:block}
 .bar-cell .bar i{display:block;height:100%;border-radius:0 4px 4px 0}
 @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.ins-grid{grid-template-columns:1fr}.funnel-row{grid-template-columns:110px 1fr 90px}.ins-sec-head{flex-direction:column}}
+
+
+/* Between Us public navigation */
+.bu-nav{display:flex;align-items:center;margin-left:auto;margin-right:18px}
+.bu-nav-link{display:inline-flex;align-items:center;justify-content:center;padding:9px 16px;border:1px solid #cbd8ce;border-radius:22px;background:#f2f6f1;color:var(--green);font:700 12px 'DM Sans',sans-serif;text-decoration:none;transition:background .18s ease,transform .18s ease}
+.bu-nav-link:hover{background:var(--green2);transform:translateY(-1px)}
+@media(max-width:760px){.bu-nav{margin-right:8px}.bu-nav-link{padding:8px 12px;font-size:11px}}
+@media(max-width:420px){.brand{gap:7px;font-size:10px;letter-spacing:.1em}.brand-logo{width:34px;height:34px}.top-actions{gap:7px}.bu-nav{margin-right:4px}}
