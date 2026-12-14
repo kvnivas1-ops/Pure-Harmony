@@ -9,16 +9,24 @@ const SOURCE_LABEL = {
 const STORY_HEADINGS = ["Who they are", "What's going well", "What they're working on", "What helps them", "Agreements and decisions", "Worth keeping in mind"];
 
 // Turn the plain-text story into simple HTML with headings.
+// A line is a heading if it was marked as one ("### …", "**…**") or matches a known heading
+// (curly and straight apostrophes are treated the same).
+const norm = (t) => t.toLowerCase().replace(/[’‘`]/g, "'").replace(/[:.]+$/, "").trim();
 function storyHtml(story, { limit } = {}) {
   if (!story) return "";
-  const lines = String(story).replace(/\*\*/g, "").replace(/^#+\s*/gm, "").split(/\n+/).map((l) => l.trim()).filter(Boolean);
+  const lines = String(story).split(/\n+/).map((l) => l.trim()).filter(Boolean);
   let html = "", shown = 0;
   for (const raw of lines) {
-    const l = raw.replace(/:$/, "");
-    const isHead = STORY_HEADINGS.some((h) => l.toLowerCase() === h.toLowerCase());
+    const marked = /^#{1,6}\s+/.test(raw) || /^\*\*[^*]+\*\*:?$/.test(raw);
+    const text = raw.replace(/^#{1,6}\s+/, "").replace(/\*\*/g, "").replace(/:$/, "").trim();
+    const isHead = marked || STORY_HEADINGS.some((h) => norm(h) === norm(text));
+    if (isHead) {
+      if (limit && shown >= limit) break; // never end on a heading with nothing under it
+      html += `<h4>${esc(text)}</h4>`;
+      continue;
+    }
     if (limit && shown >= limit) break;
-    if (isHead) { html += `<h4>${esc(l)}</h4>`; continue; }
-    html += `<p>${esc(raw.replace(/^[-•]\s*/, ""))}</p>`;
+    html += `<p>${esc(text.replace(/^[-•]\s*/, ""))}</p>`;
     shown++;
   }
   return html;
