@@ -23,7 +23,7 @@ function until(iso) {
  * ===================================================================== */
 const standalone = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js").catch(() => {});
-addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); T.installPrompt = e; renderInstall(); });
+addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); T.installPrompt = e; renderInstall(); $("install-dialog-btn")?.classList.remove("hidden"); });
 addEventListener("appinstalled", () => markInstalled());
 
 async function markInstalled() {
@@ -68,18 +68,32 @@ function renderInstall() {
   const photo = T.s?.photo_192_url;
   $("install-icon").innerHTML = photo ? `<img src="${esc(photo)}" alt="">` : `<img src="img/logo-192.png" alt="">`;
   $("install-icon-name").textContent = photo ? "your photo together" : "your photo (add one first)";
-  const p = platform();
-  const photoStep = photo ? "" : `<li><button class="text-btn" type="button" id="install-photo">Add your photo together</button> so the icon is the two of you.</li>`;
-  const steps = {
-    ios: `<li>Tap the <b>Share</b> button <span class="kbd">⬆︎</span> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Between Us from your home screen and sign in once more.</li>`,
-    android: T.installPrompt ? `<li>Tap <b>Add to home screen</b> and confirm.</li>` : `<li>In Chrome, tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li>`,
-    inapp: `<li>You're inside another app's browser. Tap <b>⋮</b> or <b>…</b> and choose <b>Open in Chrome</b> (Android) or <b>Open in Safari</b> (iPhone).</li><li>Then come back to this card.</li>`,
-    desktop: T.installPrompt ? `<li>Click <b>Add to home screen</b> to install it on this computer.</li><li>For your phone, open <b>pureharmony.in/between-us</b> there and do the same.</li>` : `<li>On your phone, open <b>pureharmony.in/between-us</b> in Chrome (Android) or Safari (iPhone).</li><li>Sign in, and follow the steps on this card there.</li>`,
-  }[p];
-  $("install-steps").innerHTML = `<ol class="install-list">${photoStep}${steps}</ol>`;
+  $("install-steps").innerHTML = installStepsHtml(true);
   $("install-photo") && ($("install-photo").onclick = openSettings);
   $("install-btn").classList.toggle("hidden", !T.installPrompt);
 }
+function installStepsHtml(withPhoto) {
+  const photo = T.s?.photo_192_url;
+  const p = platform();
+  const photoStep = photo || !withPhoto ? "" : `<li><button class="text-btn" type="button" id="install-photo">Add your photo together</button> so the icon is the two of you.</li>`;
+  const steps = {
+    ios: `<li>Tap the <b>Share</b> button <span class="kbd">⬆︎</span> at the bottom of Safari.</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open Between Us from your home screen and sign in once more.</li>`,
+    android: T.installPrompt ? `<li>Tap <b>Add to home screen</b> and confirm.</li>` : `<li>In Chrome, tap the <b>⋮</b> menu at the top right.</li><li>Tap <b>Add to Home screen</b> (or <b>Install app</b>), then <b>Install</b>.</li>`,
+    inapp: `<li>You're inside another app's browser. Tap <b>⋮</b> or <b>…</b> and choose <b>Open in Chrome</b> (Android) or <b>Open in Safari</b> (iPhone).</li><li>Then tap <b>Add app</b> at the top again.</li>`,
+    desktop: T.installPrompt ? `<li>Click <b>Add to home screen</b> to install it on this computer.</li><li>For your phone, open <b>pureharmony.in/between-us</b> there and do the same.</li>` : `<li>On your phone, open <b>pureharmony.in/between-us</b> in Chrome (Android) or Safari (iPhone).</li><li>Sign in, then tap <b>Add app</b> at the top of the screen.</li>`,
+  }[p];
+  return `<ol class="install-list">${photoStep}${steps}</ol>`;
+}
+
+// Always-available "Add to home screen" in the top bar (in case the app was removed from the home screen).
+window.updateNavInstall = () => $("nav-install").classList.toggle("hidden", !state.user || standalone());
+$("nav-install").onclick = () => {
+  $("install-dialog-steps").innerHTML = installStepsHtml(false);
+  $("install-dialog-btn").classList.toggle("hidden", !T.installPrompt);
+  $("install-dialog").showModal();
+};
+$("install-dialog-close").onclick = () => $("install-dialog").close();
+$("install-dialog-btn").onclick = async () => { $("install-dialog").close(); $("install-btn").onclick(); };
 $("install-btn").onclick = async () => {
   if (!T.installPrompt) return;
   T.installPrompt.prompt();

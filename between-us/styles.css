@@ -643,3 +643,10 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
 
 .reflect-q{font-family:'Playfair Display';font-size:19px;line-height:1.5;margin:8px 0;color:var(--ink)}
 .cooldown h3{font-size:20px}
+
+/* Always-visible "Add to home screen" in the top bar */
+.top-actions{display:flex;align-items:center;gap:14px}
+.nav-install{display:inline-flex;align-items:center;gap:6px;border:1px solid #cfe0d3;background:#f4f8f3;color:var(--green);border-radius:20px;padding:7px 12px;font:600 12px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.nav-install:hover{background:var(--green2)}
+.ni-short{display:none}
+@media(max-width:760px){.ni-long{display:none}.ni-short{display:inline}.nav-install{padding:7px 10px}#session-label{display:none}}
