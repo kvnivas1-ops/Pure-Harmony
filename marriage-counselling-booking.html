@@ -214,6 +214,44 @@
       box-shadow: 0 8px 18px rgba(15, 23, 42, 0.18);
     }
 
+    .ph-hero-cta-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ph-btn-between-us {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 9px 16px;
+      border: 1px solid var(--color-brand-lilac);
+      border-radius: 999px;
+      background: #ffffff;
+      color: #374151;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    .ph-btn-between-us:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.10);
+    }
+
+    .ph-new-app-label {
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: rgba(189, 172, 207, 0.25);
+      color: #5B4B6B;
+      font-size: 0.65rem;
+      letter-spacing: 0.04em;
+    }
+
     .ph-cta-helper {
       font-size: 0.85rem;
       color: var(--color-muted);
@@ -600,11 +638,17 @@
 
 
           <div class="ph-cta-group">
-            <a class="ph-btn-primary"
-               href="https://wa.link/yj6n6r"
-               target="_blank" rel="noopener">
-              Chat on WhatsApp
-            </a>
+            <div class="ph-hero-cta-buttons">
+              <a class="ph-btn-primary"
+                 href="https://wa.link/yj6n6r"
+                 target="_blank" rel="noopener">
+                Chat on WhatsApp
+              </a>
+              <a class="ph-btn-between-us"
+                 href="https://pureharmony.in/between-us">
+                Try Between Us <span class="ph-new-app-label">NEW APP</span>
+              </a>
+            </div>
             <div class="ph-cta-helper">
               Share what is going on, ask your doubts about therapy, and get a clear idea of how the sessions will work.
             </div>
