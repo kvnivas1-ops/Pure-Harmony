@@ -877,6 +877,8 @@ document.querySelectorAll(".admin-tabs .tab").forEach((t) => (t.onclick = () => 
   $("admin-approach").classList.toggle("hidden", t.dataset.admin !== "ai");
   if (t.dataset.admin === "ai") window.loadApproach?.();
   $("admin-insights").classList.toggle("hidden", t.dataset.admin !== "insights");
+  $("admin-changelog").classList.toggle("hidden", t.dataset.admin !== "changelog");
+  if (t.dataset.admin === "changelog") window.loadChangelog?.();
   if (t.dataset.admin === "ai") loadGuide();
   if (t.dataset.admin === "insights") window.loadInsights?.();
 }));
