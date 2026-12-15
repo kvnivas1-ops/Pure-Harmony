@@ -79,3 +79,10 @@ Everything a couple does builds a memory that every AI feature reads. SQL: `supa
 - `_shared/couple.ts` → `coupleContext()` adds story + relevant memories + approach to the chat and every tool.
   Deploy `between-us-chat`, `between-us-tools` and `between-us-memory` with `_shared/couple.ts` and `_shared/profile.ts`.
 - Couples see and edit it on "What Ashwini AI knows about you two"; Ashwini sees each couple's story in her dashboard.
+
+## Changelog
+
+`changelog.json` lists every release (newest first) and is shown in the therapist workspace → Changelog.
+With every release, add an entry at the top and update `current`:
+`{ "version": "x.y.z", "date": "<ISO time with +05:30>", "title": "...", "type": "feature|improvement|fix|landing", "changes": ["..."], "pr": <number or null>, "by": "..." }`
+Major = a big new part of the app, minor = new features or improvements, patch = fixes and small changes.

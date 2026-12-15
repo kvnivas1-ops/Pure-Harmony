@@ -799,3 +799,19 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
 .wa-invite::before{content:"";width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3E%3Cpath d='M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.2.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z'/%3E%3C/svg%3E") center/contain no-repeat}
 .brand-name,.brand-name small{white-space:nowrap}
 @media(max-width:420px){.brand-name{font-size:11px;letter-spacing:.1em}.brand-name small{font-size:8.5px;letter-spacing:.04em}}
+
+/* ---------- Changelog (therapist) ---------- */
+#admin-changelog{margin-top:16px}
+.cl-current{font-size:13px;color:var(--muted);background:var(--green2);border-radius:20px;padding:6px 12px}
+.cl-current b{color:var(--green)}
+.cl-day{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:22px 0 8px}
+.cl-entry{border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;padding:14px 16px;margin-bottom:10px;background:var(--paper)}
+.cl-fix{border-left-color:#c0703f}.cl-landing{border-left-color:#7a5b84}.cl-improvement{border-left-color:var(--gold)}
+.cl-meta{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.cl-ver{font-weight:700;color:var(--ink);background:#f0efe8;border-radius:6px;padding:2px 8px;font-family:ui-monospace,Menlo,monospace}
+.cl-type{font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:10.5px}
+.cl-entry h4{font-size:16px;margin:8px 0 6px}
+.cl-entry ul{margin:0;padding-left:20px;font-size:14px;line-height:1.6}
+.cl-src{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.cl-src a{color:var(--green)}
+@media(max-width:760px){.admin-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.admin-tabs .tab{white-space:nowrap;flex:none}}
