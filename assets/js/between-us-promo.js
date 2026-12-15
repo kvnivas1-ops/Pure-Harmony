@@ -1,7 +1,7 @@
 (() => {
   if (document.getElementById('ph-between-us-promo')) return;
 
-  const path = window.location.pathname.replace(/\/+$/, '') || '/';
+  const path = window.location.pathname.replace(/\/+$/, '').replace(/\.html$/, '') || '/';
   if (path.startsWith('/between-us') || path.startsWith('/pause')) return;
 
   // Only show this campaign on relationship articles where the app is a useful next step.
