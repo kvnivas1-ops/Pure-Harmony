@@ -511,12 +511,32 @@ function renderPartnerCard(s, partner) {
   const saved = JSON.parse(localStorage.getItem("bu_last_invite_" + s.relationship_id) || "null");
   const pending = s.pending_invite;
   const link = saved && pending && new Date(saved.expires_at).getTime() === new Date(pending.expires_at).getTime() ? saved.link : null;
-  body.innerHTML = `<h2>Invite your partner</h2>
-    <p class="muted">They get their own private conversation, and you'll share one space. The link works once and links their account to yours.</p>
-    ${pending ? `<p class="muted small">Invite sent ${fmtDate(pending.created_at)} · expires ${fmtDate(pending.expires_at)}</p>` : ""}
+  body.innerHTML = `<h2>${pending ? "Waiting for your partner to join" : "Invite your partner"}</h2>
+    <p class="muted">${pending ? "Didn't get the link, or can't find it? Send it again on WhatsApp." : "They get their own private conversation, and you'll share one space. The link works once and links their account to yours."}</p>
+    ${pending ? `<button class="primary wa-invite" id="wa-invite" type="button">Invite on WhatsApp</button>
+    <p class="muted small">Invite sent ${fmtDate(pending.created_at)} · expires ${fmtDate(pending.expires_at)}</p>` : ""}
     <div id="invite-share" class="invite-share ${link ? "" : "hidden"}"></div>
     <button class="${pending ? "text-btn" : "primary"}" id="create-invite" type="button">${pending ? (link ? "Create a fresh link" : "Lost the link? Create a new one") : "Create invite link"}</button>`;
   if (link) renderShare(link);
+  // Re-send on WhatsApp: reuse the link on this device, or make a fresh one (the old link stops working).
+  $("wa-invite") && ($("wa-invite").onclick = async () => {
+    const btn = $("wa-invite");
+    let url = link;
+    const win = url ? null : window.open("", "_blank"); // open now so the browser doesn't block it after the wait
+    if (!url) {
+      busy(btn, true, "Getting your link…");
+      const { data, error } = await callFn("between-us-invitations", { action: "create" });
+      busy(btn, false);
+      if (error) { win?.close(); return toast(error, "warn"); }
+      url = `${APP_URL}?invite=${encodeURIComponent(data.invite_token)}`;
+      localStorage.setItem("bu_last_invite_" + s.relationship_id, JSON.stringify({ link: url, expires_at: data.expires_at }));
+    }
+    try { await navigator.clipboard.writeText(url); toast("Link copied. Opening WhatsApp…", "good"); } catch {}
+    window.track?.("nudge_click", { kind: "invite" });
+    const wa = "https://wa.me/?text=" + encodeURIComponent(inviteMessage(url));
+    if (win) win.location.href = wa; else window.open(wa, "_blank");
+    if (!link) renderClient();
+  });
   $("create-invite").onclick = async () => {
     const btn = $("create-invite");
     busy(btn, true, "Creating link…");
