@@ -264,7 +264,8 @@ async function openRepair() {
       <div class="panel tool-panel"><p class="eyebrow">TOGETHER · 15 MINUTES</p><p>${lines(a.repair_step)}</p></div>
       ${ashwini}
       <div class="panel tool-panel"><p class="eyebrow">HOW DO YOU FEEL NOW?</p><div class="chips" id="rp-feel">${["Closer", "Calmer", "Understood", "Still hurt"].map((f) => `<button type="button" class="chip" data-f="${f}">${f}</button>`).join("")}</div>
-        <div class="row-actions"><button class="primary" id="rp-done" type="button">We've made up</button><button class="secondary" id="rp-agree" type="button">Save something we agreed</button></div></div>`;
+        <div class="row-actions"><button class="primary" id="rp-done" type="button">We've made up</button><button class="secondary" id="rp-agree" type="button">Save something we agreed</button></div>${cancel}</div>`;
+    bindCancel(a.id);
     $("rp-copy").onclick = (e) => copyText(data.mine.opener, e.target);
     let feeling = null;
     $("rp-feel").querySelectorAll(".chip").forEach((c) => (c.onclick = () => { feeling = c.dataset.f; $("rp-feel").querySelectorAll(".chip").forEach((x) => x.classList.toggle("on", x === c)); }));
@@ -280,7 +281,8 @@ async function openRepair() {
 
   // Generating
   if (a.status === "generating" || (a.status === "ready" && !data.mine?.other_view)) {
-    body.innerHTML = `${topic}<div class="panel tool-panel center-panel"><div class="spinner"></div><p>Ashwini AI is reading both sides…</p></div>`;
+    body.innerHTML = `${topic}<div class="panel tool-panel center-panel"><div class="spinner"></div><p>Ashwini AI is reading both sides…</p>${cancel}</div>`;
+    bindCancel(a.id);
     T.repairPoll = setInterval(async () => { const { data: d } = await sb.rpc("bu_repair_state"); if (d?.active?.status === "ready") openRepair(); }, 4000);
     return;
   }
@@ -347,7 +349,10 @@ async function openRepair() {
 function bindCancel(id) {
   $("rp-cancel") && ($("rp-cancel").onclick = async () => {
     if (!confirm("Cancel this repair? What you wrote will be kept only for Ashwini's review.")) return;
-    await sb.rpc("bu_repair_finish", { p_repair: id, p_status: "cancelled" });
+    stopRepairTimers();
+    const { error } = await sb.rpc("bu_repair_finish", { p_repair: id, p_status: "cancelled" });
+    if (error) { toast("Couldn't cancel: " + error.message, "warn"); return openRepair(); }
+    toast("Repair cancelled.", "good");
     renderClient();
   });
 }
