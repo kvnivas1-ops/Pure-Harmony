@@ -14,7 +14,7 @@
     "The onboarding checklist items are tappable shortcuts, and the profile is now the last step instead of the first.",
     "Couple story moved below the daily check-in and question of the day."
    ],
-   "pr": null,
+   "pr": 28,
    "by": "Claude"
   },
   {
@@ -64,7 +64,7 @@
    "changes": [
     "Removed the book-a-session calls to action from the Between Us landing page."
    ],
-   "pr": null,
+   "pr": 28,
    "by": "KV Nivas"
   },
   {
@@ -128,7 +128,7 @@
     "New Between Us early access pricing page.",
     "Pricing link added to the Between Us navigation, with updated navigation styles."
    ],
-   "pr": null,
+   "pr": 28,
    "by": "KV Nivas"
   },
   {
@@ -301,7 +301,7 @@
     "First version of the public landing page in the Pure Harmony theme, connected to sign-in.",
     "Clarified consent for therapist review in the landing copy and metadata."
    ],
-   "pr": null,
+   "pr": 28,
    "by": "KV Nivas"
   },
   {
