@@ -248,11 +248,12 @@ async function enterApp() {
       const created = await callFn("between-us-create-space", { consent: true });
       if (created.error) throw new Error(created.error);
     }
-    // First stop for a new member: the short profile, so the AI starts with context.
+    // First stop for a new member: a three-tap quick start (under a minute). The rest of the profile is
+    // asked for later, a section at a time, from the home screen.
     const fresh = await loadSummary();
-    if (!fresh.members.find((m) => m.is_me)?.profile_done && !state.profilePrompted) {
+    if (!fresh.members.find((m) => m.is_me)?.profile_done && !user.user_metadata?.quick_start && !state.profilePrompted) {
       state.profilePrompted = true;
-      return await openProfile();
+      return await openProfile("quick");
     }
     // Home is "Our space"; the shared conversation is one tap away from there.
     await renderClient();
@@ -309,11 +310,11 @@ async function renderClient() {
   $("status-pill").textContent = !linked ? (s.pending_invite ? "Invite sent" : "Waiting for your partner") : "You're both here";
 
   const steps = [
-    ["Your profile", me.profile_done],
-    ["Invite your partner", linked || !!s.pending_invite],
-    [linked ? `${partner.name} joins` : "Partner joins", linked && partner.profile_done],
-    ["Talk it through together", sharedStarted],
-    ["Add to home screen", !!me.installed],
+    ["Invite your partner", linked || !!s.pending_invite, "invite"],
+    [linked ? `${partner.name} joins` : "Partner joins", linked, "invite"],
+    ["Talk it through together", sharedStarted, "shared"],
+    ["Add to home screen", !!me.installed, "install"],
+    ["Help Ashwini AI know you", me.profile_done, "profile"],
   ];
   const current = steps.findIndex(([, done]) => !done);
   // Once onboarding is complete, the checklist (and partner card) step aside to save space.
@@ -321,19 +322,28 @@ async function renderClient() {
   $("steps").classList.toggle("hidden", onboarded);
   $("card-partner").classList.toggle("hidden", onboarded);
   $("status-pill").classList.toggle("hidden", onboarded);
-  $("steps").innerHTML = steps.map(([label, done], i) => `<li class="${done ? "done" : i === current ? "current" : ""}"><span>${done ? "✓" : i + 1}</span>${esc(label)}</li>`).join("");
-
-  const needProfile = (fn) => () => me.profile_done ? fn() : (toast("First, a 3-minute profile so the AI understands you."), openProfile());
+  $("steps").innerHTML = steps.map(([label, done, act], i) => `<li class="${done ? "done" : i === current ? "current" : ""}"${done ? "" : ` data-act="${act}" role="button" tabindex="0"`}><span>${done ? "✓" : i + 1}</span>${esc(label)}</li>`).join("");
+  $("steps").querySelectorAll("[data-act]").forEach((li) => {
+    const go = () => {
+      const act = li.dataset.act;
+      if (act === "shared") return openConversation("shared");
+      if (act === "profile") return openNextProfileSection();
+      const el = $(act === "invite" ? "card-partner" : "card-install");
+      if (el && !el.classList.contains("hidden")) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    li.onclick = go;
+    li.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } };
+  });
 
   $("shared-title").textContent = sharedStarted ? "Continue your shared conversation" : "Start your shared conversation";
   $("shared-copy").textContent = linked
     ? `You and ${partner.name}, with Ashwini AI replying and the real Ashwini monitoring it.`
     : "With Ashwini AI replying and the real Ashwini monitoring it. Your partner sees it when they join.";
-  $("open-shared").onclick = needProfile(() => openConversation("shared"));
+  $("open-shared").onclick = () => openConversation("shared");
 
   $("private-copy").textContent = `A space to think things through on your own before bringing something up together. Nothing here is shared with ${linked ? partner.name : "your partner"} or used in your shared conversation. Only Ashwini can review it.`;
   $("open-private").textContent = me.private_messages > 0 ? "Continue privately" : "Open my private space";
-  $("open-private").onclick = needProfile(() => openConversation("individual"));
+  $("open-private").onclick = () => openConversation("individual");
 
   renderProfileCard(me, partner);
   renderPartnerCard(s, partner);
@@ -344,10 +354,23 @@ async function renderClient() {
   renderPlan();
 }
 
-function renderProfileCard(me, partner) {
+async function renderProfileCard(me, partner) {
   const body = $("profile-body");
   if (!me.profile_done) {
-    body.innerHTML = `<h2>Tell us about you</h2><p class="muted">Likes, dislikes, romance, how you relax, your ideal life and career. About 3 minutes. The AI uses it from your first message.</p><button class="primary" id="go-profile" type="button">Start my profile</button>`;
+    // A gentle nudge: one short section at a time, instead of the whole profile up front.
+    body.innerHTML = `<h2>Help Ashwini AI know you</h2><p class="muted small">Loading…</p>`;
+    let prog;
+    try { prog = await profileProgress(); } catch { prog = null; }
+    if (!prog) { body.innerHTML = `<h2>Help Ashwini AI know you</h2><p class="muted">A few short sections, about 30 seconds each.</p><button class="primary" id="go-profile" type="button">Continue</button>`; $("go-profile").onclick = () => openProfile(); return; }
+    const { done, total, next } = prog;
+    body.innerHTML = `<h2>Help Ashwini AI know you</h2>
+      <p class="muted">The more she knows, the more her answers fit you${partner ? `, and finishing unlocks your match with ${esc(partner.name)}` : ""}. About 30 seconds a section.</p>
+      <div class="love-foot"><span class="progress"><i style="width:${Math.round((done / total) * 100)}%"></i></span><small>${done} of ${total} sections</small></div>
+      ${next ? `<button class="primary" id="go-section" type="button">Next: ${esc(next.title)}</button>` : ""}
+      <button class="text-btn" id="go-profile" type="button">${done ? "See all sections" : "Do them all now"}</button>`;
+    if (next) $("go-section").onclick = () => openProfile("section", next.id);
+    $("go-profile").onclick = () => openProfile();
+    return;
   } else if (!partner) {
     body.innerHTML = `<h2>Profile done ✓</h2><p class="muted">Once your partner joins and fills in theirs, you'll both see how you match: where you're in sync, and what's worth talking about.</p><button class="text-btn" id="go-profile" type="button">Edit my answers</button>`;
   } else if (!partner.profile_done) {
@@ -370,41 +393,85 @@ async function loadQuestions() {
   return QBANK;
 }
 
-const wiz = { section: 0, answers: {} };
-async function openProfile() {
+// Three taps for the quick start: enough context for a good first reply. Everything else comes later.
+const QUICK_IDS = ["stage", "living", "work_on"];
+const wiz = { mode: "full", list: [], i: 0, answers: {}, done: false };
+const sectionQuestions = (id) => QBANK.questions.filter((q) => q.section === id);
+const requiredOpen = (sec) => sectionQuestions(sec.id).some((q) => !q.optional && !answered(q));
+const hasRequired = (sec) => sectionQuestions(sec.id).some((q) => !q.optional);
+
+async function loadMyAnswers() {
+  const [bank, mine] = await Promise.all([loadQuestions(), callFn("between-us-profile", { action: "get" })]);
+  if (mine.error) throw new Error(mine.error);
+  const p = mine.data?.profile;
+  wiz.answers = { ...(p?.answers || {}), ...(p?.private_answers || {}) };
+  wiz.done = !!p?.completed_at;
+  window.myProfileAnswers = wiz.answers;
+  return bank;
+}
+
+// How far through the profile someone is, counting only sections with required questions.
+async function profileProgress() {
+  const bank = await loadMyAnswers();
+  const secs = bank.sections.filter(hasRequired);
+  const open = secs.filter(requiredOpen);
+  return { done: secs.length - open.length, total: secs.length, next: open[0] || null };
+}
+async function openNextProfileSection() {
+  try {
+    const { next } = await profileProgress();
+    return next ? openProfile("section", next.id) : openProfile();
+  } catch { return openProfile(); }
+}
+window.openProfileSection = (id) => openProfile("section", id);
+
+// mode: "quick" (first run), "section" (one section from a nudge), "full" (all sections / edit answers).
+async function openProfile(mode = "full", sectionId = null) {
   signedInChrome();
   show("profile-view");
+  window.scrollTo(0, 0);
   $("wiz-questions").innerHTML = '<div class="spinner"></div>';
   try {
-    const [bank, mine] = await Promise.all([loadQuestions(), callFn("between-us-profile", { action: "get" })]);
-    const p = mine.data?.profile;
-    wiz.answers = { ...(p?.answers || {}), ...(p?.private_answers || {}) };
-    wiz.done = !!p?.completed_at;
-    // Resume at the first section with something unanswered.
-    const firstOpen = bank.sections.findIndex((sec) => sectionQuestions(sec.id).some((q) => !q.optional && !answered(q)));
-    wiz.section = wiz.done || firstOpen < 0 ? 0 : firstOpen;
+    const bank = await loadMyAnswers();
+    wiz.mode = mode;
+    wiz.i = 0;
+    if (mode === "quick") {
+      wiz.list = [{ id: "quick", title: "Quick start", intro: "Three taps so Ashwini AI knows where you two are. Everything else can wait.", qs: QUICK_IDS.map((id) => bank.questions.find((q) => q.id === id)).filter(Boolean) }];
+    } else if (mode === "section") {
+      const sec = bank.sections.find((x) => x.id === sectionId) || bank.sections[0];
+      wiz.list = [{ ...sec, qs: sectionQuestions(sec.id) }];
+    } else {
+      wiz.list = bank.sections.map((sec) => ({ ...sec, qs: sectionQuestions(sec.id) }));
+      // Resume at the first section with something unanswered.
+      const firstOpen = bank.sections.findIndex(requiredOpen);
+      wiz.i = wiz.done || firstOpen < 0 ? 0 : firstOpen;
+    }
     renderWizard();
   } catch (err) {
     $("wiz-questions").innerHTML = `<p class="notice">${esc(err.message)}</p>`;
   }
 }
-const sectionQuestions = (id) => QBANK.questions.filter((q) => q.section === id);
 function answered(q) {
   const a = wiz.answers[q.id];
   return q.type === "multi" ? Array.isArray(a) && a.length > 0 : q.type === "text" ? true : a != null && a !== "";
 }
 
 function renderWizard() {
-  const sec = QBANK.sections[wiz.section];
-  const total = QBANK.sections.length;
-  $("wiz-step").textContent = `YOUR PROFILE · ${wiz.section + 1} OF ${total}`;
-  $("wiz-bar").style.width = `${Math.round(((wiz.section + 1) / total) * 100)}%`;
-  $("wiz-title").textContent = sec.title;
-  $("wiz-intro").textContent = sec.intro;
+  const step = wiz.list[wiz.i];
+  const total = wiz.list.length;
+  const last = wiz.i === total - 1;
+  const answeredHere = step.qs.filter((q) => !q.optional && answered(q)).length;
+  const requiredHere = step.qs.filter((q) => !q.optional).length || 1;
+  $("wiz-step").textContent = wiz.mode === "quick" ? "QUICK START · UNDER A MINUTE"
+    : wiz.mode === "section" ? "GET TO KNOW YOU · ABOUT 30 SECONDS" : `YOUR PROFILE · ${wiz.i + 1} OF ${total}`;
+  $("wiz-bar").style.width = `${Math.round((wiz.mode === "full" ? (wiz.i + 1) / total : answeredHere / requiredHere) * 100)}%`;
+  $("wiz-later").textContent = wiz.mode === "quick" ? "Skip for now" : wiz.mode === "section" ? "Not now" : "Finish later";
+  $("wiz-title").textContent = step.title;
+  $("wiz-intro").textContent = step.intro;
   $("wiz-message").textContent = "";
-  $("wiz-back").style.visibility = wiz.section === 0 ? "hidden" : "visible";
-  $("wiz-next").textContent = wiz.section === total - 1 ? (wiz.done ? "Save changes" : "Finish") : "Next";
-  $("wiz-questions").innerHTML = sectionQuestions(sec.id).map((q) => {
+  $("wiz-back").style.visibility = wiz.i === 0 ? "hidden" : "visible";
+  $("wiz-next").textContent = wiz.mode === "quick" ? "Take me in" : wiz.mode === "section" ? "Save" : last ? (wiz.done ? "Save changes" : "Finish") : "Next";
+  $("wiz-questions").innerHTML = step.qs.map((q) => {
     const a = wiz.answers[q.id];
     let field = "";
     if (q.type === "single" || q.type === "multi") {
@@ -436,24 +503,49 @@ function renderWizard() {
   document.querySelectorAll("#wiz-questions textarea").forEach((t) => (t.oninput = () => (wiz.answers[t.dataset.q] = t.value)));
 }
 
-$("wiz-back").onclick = () => { if (wiz.section > 0) { wiz.section--; renderWizard(); window.scrollTo(0, 0); } };
-$("wiz-later").onclick = async () => { await callFn("between-us-profile", { action: "save", answers: wiz.answers }); renderClient(); };
+// Remember that the quick start was seen, so it isn't shown again (on any device).
+function markQuickStart() {
+  if (state.user) state.user.user_metadata = { ...(state.user.user_metadata || {}), quick_start: "v1" };
+  sb.auth.updateUser({ data: { quick_start: "v1" } }).then(({ data }) => { if (data?.user) state.user = data.user; });
+}
+
+$("wiz-back").onclick = () => { if (wiz.i > 0) { wiz.i--; renderWizard(); window.scrollTo(0, 0); } };
+$("wiz-later").onclick = async () => {
+  if (wiz.mode === "quick") markQuickStart();
+  if (Object.keys(wiz.answers).length) await callFn("between-us-profile", { action: "save", answers: wiz.answers });
+  renderClient();
+};
 $("wiz-next").onclick = async () => {
-  const sec = QBANK.sections[wiz.section];
-  const missing = sectionQuestions(sec.id).filter((q) => !q.optional && !answered(q));
-  if (missing.length) return ($("wiz-message").textContent = "Please answer each question to continue.");
-  const last = wiz.section === QBANK.sections.length - 1;
+  const step = wiz.list[wiz.i];
+  const missing = step.qs.filter((q) => !q.optional && !answered(q));
+  if (missing.length) return ($("wiz-message").textContent = missing.length === 1 ? "One more tap to go." : "Please answer each question to continue.");
+  const last = wiz.i === wiz.list.length - 1;
   const btn = $("wiz-next");
   busy(btn, true, "Saving…");
-  const { error } = await callFn("between-us-profile", { action: "save", answers: wiz.answers, complete: last });
+  // The profile counts as complete once every required question (across all sections) has an answer.
+  const allDone = QBANK.questions.every((q) => q.optional || answered(q));
+  const { data, error } = await callFn("between-us-profile", { action: "save", answers: wiz.answers, complete: allDone });
   busy(btn, false);
   if (error) return ($("wiz-message").textContent = error);
-  if (!last) { wiz.section++; renderWizard(); window.scrollTo(0, 0); return; }
-  wiz.done = true;
-  const s = await loadSummary();
-  const partner = s.members.find((m) => !m.is_me);
-  if (partner?.profile_done) { toast("Profile saved. Here's how you match.", "good"); return openMatch(); }
-  toast("Profile saved. The AI will use it from your first message.", "good");
+  if (!last) { wiz.i++; renderWizard(); window.scrollTo(0, 0); return; }
+  if (wiz.mode === "quick") {
+    markQuickStart();
+    toast("You're in. Ashwini AI will use this from your first message.", "good");
+    return renderClient();
+  }
+  const nowComplete = !!data?.complete && !wiz.done;
+  wiz.done = !!data?.complete;
+  if (nowComplete) {
+    const s = await loadSummary();
+    const partner = s.members.find((m) => !m.is_me);
+    if (partner?.profile_done) { toast("Profile complete. Here's how you match.", "good"); return openMatch(); }
+    toast("Profile complete. Ashwini AI now knows you much better.", "good");
+    return renderClient();
+  }
+  if (wiz.mode === "section") {
+    const left = QBANK.sections.filter(hasRequired).filter(requiredOpen).length;
+    toast(left ? `Saved. ${left} short section${left === 1 ? "" : "s"} left, whenever you like.` : "Saved.", "good");
+  } else toast("Saved.", "good");
   renderClient();
 };
 

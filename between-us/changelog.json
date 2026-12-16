@@ -1,6 +1,22 @@
 {
- "current": "3.2.0",
+ "current": "3.3.0",
  "releases": [
+  {
+   "version": "3.3.0",
+   "date": "2026-12-16T11:00:00+05:30",
+   "title": "Lighter onboarding and a calmer home screen",
+   "type": "improvement",
+   "changes": [
+    "New members answer a three-tap quick start (stage, living situation, what they want help with) instead of the full 8-section profile, so they reach the home screen in under a minute.",
+    "The rest of the profile is a nudge on the home screen, one 30-second section at a time, with progress and a 'Next' button. Finishing all of it still unlocks the match.",
+    "The shared conversation and private space no longer wait for a finished profile; Ashwini AI uses whatever has been answered so far.",
+    "Love challenge only needs the partner's romance answers, with a WhatsApp nudge and a 20-second prompt to answer your own.",
+    "The onboarding checklist items are tappable shortcuts, and the profile is now the last step instead of the first.",
+    "Couple story moved below the daily check-in and question of the day."
+   ],
+   "pr": 28,
+   "by": "Claude"
+  },
   {
    "version": "3.2.0",
    "date": "2026-12-15T13:45:00+05:30",

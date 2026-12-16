@@ -157,7 +157,7 @@ Deno.serve(async (req: Request) => {
     const { data: people } = await admin.from("profiles").select("id,display_name").in("id", ids);
     const nameOf = (uid: string | null) => people?.find((p: any) => p.id === uid)?.display_name || "your partner";
     const { data: profs } = await admin.from("partner_profiles").select("user_id,answers,completed_at").in("user_id", ids);
-    const profOf = (uid: string | null) => describe(profs?.find((p: any) => p.user_id === uid && p.completed_at)?.answers ?? {});
+    const profOf = (uid: string | null) => describe(profs?.find((p: any) => p.user_id === uid)?.answers ?? {});
     const myName = nameOf(user.id), pName = partnerId ? nameOf(partnerId) : null;
 
     if (!Deno.env.get("OPENAI_API_KEY")) return fail("The AI isn't switched on yet. Please try again later.", 503);
@@ -327,7 +327,8 @@ Return JSON: {"title": "short, exciting name (max 8 words)", "plan": "the plan i
       const incoming = partnerId ? (await admin.from("bu_love_challenges").select("tasks").eq("user_id", partnerId).eq("for_user_id", user.id).eq("week_start", ws).maybeSingle()).data : null;
       const inc = incoming ? { total: incoming.tasks.length, done: incoming.tasks.filter((t: any) => t.done).length } : null;
       if (!partnerId) return reply({ needs_partner: true });
-      const theirs = profs?.find((p: any) => p.user_id === partnerId && p.completed_at);
+      // Only needs how the partner feels loved (the Romance questions), not the whole profile.
+      const theirs = profs?.find((p: any) => p.user_id === partnerId && p.answers?.feel_loved);
       if (!theirs) return reply({ needs_partner_profile: true, partner: pName });
       const { data: existing } = await admin.from("bu_love_challenges").select("*").eq("user_id", user.id).eq("week_start", ws).maybeSingle();
       if (existing) return reply({ challenge: existing, incoming: inc });

@@ -815,3 +815,7 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
 .cl-src{margin:8px 0 0;font-size:12px;color:var(--muted)}
 .cl-src a{color:var(--green)}
 @media(max-width:760px){.admin-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}.admin-tabs .tab{white-space:nowrap;flex:none}}
+
+/* Onboarding checklist items are tappable shortcuts */
+.steps li[data-act] { cursor: pointer; }
+.steps li[data-act]:hover, .steps li[data-act]:focus-visible { text-decoration: underline; text-underline-offset: 3px; }

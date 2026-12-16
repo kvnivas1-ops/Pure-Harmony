@@ -116,8 +116,9 @@ Deno.serve(async (req: Request) => {
 
     const { data: partnerProfiles } = await admin.from("partner_profiles").select("user_id,answers,private_answers,completed_at")
       .in("user_id", (members ?? []).map((m: any) => m.user_id));
-    const myProfile = partnerProfiles?.find((p: any) => p.user_id === user.id && p.completed_at);
-    if (!myProfile) return reply({ error: "Please finish your profile first — it helps the AI understand you.", code: "profile_required" }, 409);
+    // Profiles are filled in gradually (a quick start first, the rest later), so use whatever has been answered.
+    const hasAnswers = (p: any) => p && Object.keys(p.answers ?? {}).length > 0;
+    const myProfile = partnerProfiles?.find((p: any) => p.user_id === user.id && hasAnswers(p)) ?? null;
 
     const { data: conversation } = await admin.from("conversations").select("*")
       .eq("id", conversationId).eq("relationship_id", relationshipId).maybeSingle();
@@ -164,7 +165,7 @@ Deno.serve(async (req: Request) => {
     const questionNote = askedTwice ? "Your last two replies ended with questions. This reply must not ask a question: explain and reflect instead." : "";
 
     const partnerId = (members ?? []).find((m: any) => m.user_id !== user.id)?.user_id ?? null;
-    const theirProfile = partnerProfiles?.find((p: any) => p.user_id === partnerId && p.completed_at);
+    const theirProfile = partnerProfiles?.find((p: any) => p.user_id === partnerId && hasAnswers(p));
     const shared = conversation.kind === "shared";
 
     // Who has spoken lately in the shared conversation, so the AI can invite the quieter partner.
@@ -212,10 +213,11 @@ Deno.serve(async (req: Request) => {
         ? `This is the SHARED conversation${partnerId ? `: ${nameOf(user.id)} and ${nameOf(partnerId)} both read it` : ""}. Messages are prefixed with the speaker's name. The latest message is from ${nameOf(user.id)}.\n${turnNote}`
         : `This is ${nameOf(user.id)}'s optional PRIVATE conversation. Nobody else sees it except Pure Harmony's therapist, and nothing here is used in the shared conversation.${partnerId ? ` Their partner is ${nameOf(partnerId)}.` : " Their partner hasn't joined yet."}`,
       "PROFILES (use these to explain why each partner feels the way they do; refer to the match gently, never as a verdict on the relationship):\n" + profileContext({
-        meName: nameOf(user.id), mine: myProfile.answers,
-        myPrivate: shared ? null : myProfile.private_answers,   // private notes only in their own private chat
+        meName: nameOf(user.id), mine: myProfile?.answers ?? null,
+        myPrivate: shared ? null : (myProfile?.private_answers ?? null),   // private notes only in their own private chat
         partnerName: partnerId ? nameOf(partnerId) : undefined, theirs: theirProfile?.answers ?? null, theirPrivate: null,
-      }) + (partnerId && !theirProfile ? `\n(${nameOf(partnerId)} hasn't finished their profile yet.)` : ""),
+      }) + (myProfile?.completed_at ? "" : `\n(${nameOf(user.id)} has only answered part of their profile so far; don't assume anything they haven't said.)`)
+        + (partnerId && !theirProfile?.completed_at ? `\n(${nameOf(partnerId)} has ${theirProfile ? "only answered part of" : "not started"} their profile yet.)` : ""),
       ashwiniInThread ? "Ashwini Rao, Pure Harmony's counsellor (a real person), has written in this conversation; her messages are marked \"Ashwini (counsellor)\". Follow her lead: support and build on what she suggested, never contradict or override her, and don't repeat what she already said. If she asked the couple to do something, help them do it." : "",
       questionNote,
       agreementBlock,
