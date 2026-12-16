@@ -21,7 +21,7 @@ const fmtTime = (d) => new Date(d).toLocaleString(undefined, { day: "numeric", m
 const state = { user: null, summary: null, conversation: null, poll: null, authMode: "login", routing: false, recovery: false };
 
 /* ---------- small UI helpers ---------- */
-const VIEWS = ["boot-view", "auth-view", "check-email-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "tool-view", "admin-view"];
+const VIEWS = ["boot-view", "auth-view", "check-email-view", "paused-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "tool-view", "admin-view"];
 function show(id) {
   $("public-landing")?.classList.toggle("hidden", id !== "public-landing");
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
@@ -156,6 +156,7 @@ $("auth-form").onsubmit = async (e) => {
         $("check-email-address").textContent = email;
         $("check-email-message").textContent = "";
         show("check-email-view");
+        waitForConfirmation(email, password);
       }
       // With a session, onAuthStateChange takes it from here.
     } else {
@@ -165,6 +166,7 @@ $("auth-form").onsubmit = async (e) => {
           $("check-email-address").textContent = email;
           show("check-email-view");
           $("check-email-message").textContent = "Your email isn't confirmed yet. Use the link we sent, or resend it.";
+          waitForConfirmation(email, password);
           return;
         }
         throw error;
@@ -184,7 +186,32 @@ $("resend-email").onclick = async () => {
   busy(btn, false);
   $("check-email-message").textContent = error ? error.message : "Sent again. It can take a minute to arrive.";
 };
-$("check-email-back").onclick = () => { setAuthMode("signup"); show("auth-view"); };
+$("check-email-back").onclick = () => { stopWaiting(); setAuthMode("signup"); show("auth-view"); };
+
+// While "Check your inbox" is open, quietly try signing in every few seconds. As soon as the link
+// has been tapped (on this device or another one), this tab signs in and goes straight to the quick start.
+// The password stays in memory only, and only while this screen is showing.
+const wait = { timer: null, creds: null, until: 0 };
+function stopWaiting() { clearTimeout(wait.timer); wait.timer = null; wait.creds = null; }
+async function tryConfirmedSignIn() {
+  if (!wait.creds || $("check-email-view").classList.contains("hidden") || Date.now() > wait.until) return stopWaiting();
+  if (!document.hidden) {
+    const { error } = await sb.auth.signInWithPassword(wait.creds);
+    if (!error) return stopWaiting(); // onAuthStateChange takes it from here
+    if (!/confirm/i.test(error.message)) return stopWaiting(); // wrong password, rate limit etc.: leave it to the person
+  }
+  wait.timer = setTimeout(tryConfirmedSignIn, 12000);
+}
+function waitForConfirmation(email, password) {
+  stopWaiting();
+  wait.creds = { email, password };
+  wait.until = Date.now() + 30 * 60 * 1000;
+  wait.timer = setTimeout(tryConfirmedSignIn, 12000);
+}
+// Coming back to this tab after tapping the link elsewhere: check straight away.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && wait.creds) { clearTimeout(wait.timer); tryConfirmedSignIn(); }
+});
 
 $("reset-form").onsubmit = async (e) => {
   e.preventDefault();
@@ -248,6 +275,7 @@ async function enterApp() {
       const created = await callFn("between-us-create-space", { consent: true });
       if (created.error) throw new Error(created.error);
     }
+    if (summary?.suspended_at) { signedInChrome(); return show("paused-view"); }
     // First stop for a new member: a three-tap quick start (under a minute). The rest of the profile is
     // asked for later, a section at a time, from the home screen.
     const fresh = await loadSummary();
@@ -296,6 +324,7 @@ async function renderClient() {
   const s = await loadSummary();
   const me = s.members.find((m) => m.is_me);
   const partner = s.members.find((m) => !m.is_me);
+  if (s.suspended_at) { signedInChrome(me?.name); return show("paused-view"); }
   if (!me.consented) return show("consent-view");
   signedInChrome(me.name);
   show("client-view");
@@ -1006,7 +1035,7 @@ async function loadAdmin() {
   $("stat-active").textContent = list.filter((x) => (x.partners || []).length === 2).length;
   $("couple-list").innerHTML = list.map((r) => {
     const names = (r.partners || []).map((p) => p.name).join(" & ") + ((r.partners || []).length < 2 ? " (partner not joined)" : "");
-    return `<button class="couple-item" data-id="${r.relationship_id}" type="button"><strong>${esc(names)}</strong><small>${r.message_count} messages · ${r.last_message_at ? "active " + fmtDate(r.last_message_at) : "started " + fmtDate(r.created_at)}</small>${r.new_since_seen > 0 ? `<span class="new-badge">${r.new_since_seen} new</span>` : ""}</button>`;
+    return `<button class="couple-item ${r.suspended_at ? "is-suspended" : ""}" data-id="${r.relationship_id}" type="button"><strong>${esc(names)}${r.suspended_at ? ' <span class="pill paused-pill">Suspended</span>' : ""}</strong><small>${r.message_count} messages · ${r.last_message_at ? "active " + fmtDate(r.last_message_at) : "started " + fmtDate(r.created_at)}</small>${r.new_since_seen > 0 ? `<span class="new-badge">${r.new_since_seen} new</span>` : ""}</button>`;
   }).join("") || '<p class="muted">No couples yet.</p>';
   document.querySelectorAll(".couple-item").forEach((b) => (b.onclick = () => openAdminRelationship(list.find((r) => r.relationship_id === b.dataset.id), b)));
 }
@@ -1068,7 +1097,46 @@ async function openAdminRelationship(rel, button) {
   };
   daily += `<div class="thread"><h3>Daily check-ins <small>last 2 weeks</small></h3><div class="admin-daily">${partners.map(perPerson).join("")}</div></div>`;
 
-  $("admin-threads").innerHTML = '<div id="admin-memory"></div>' + (html || '<p class="muted">No conversations yet.</p>') + daily + '<div id="admin-extras"></div>' + prof;
+  const manage = `<div class="thread danger-zone"><h3>Manage this space</h3>
+    ${rel.suspended_at
+      ? `<p class="muted small">Suspended on ${fmtDate(rel.suspended_at)}. They see a "space paused" screen and can't send messages or use the tools. Nothing has been deleted.</p>
+         <button class="secondary" type="button" id="space-restore">Restore access</button>`
+      : `<p class="muted small">Suspending pauses the space: the couple sees a "space paused" screen and can't use it. Everything is kept, and you can restore it any time.</p>
+         <button class="secondary" type="button" id="space-suspend">Suspend space</button>`}
+    <details class="delete-box"><summary>Delete space and both accounts…</summary>
+      <p class="small">This permanently erases ${esc(partners.map((p) => p.name).join(" and ") || "this couple")}'s space: every conversation, memory, check-in, agreement and their photo, plus both of their accounts and profiles. It can't be undone.</p>
+      <form id="space-delete" class="delete-form"><input autocomplete="off" placeholder="Type DELETE to confirm" aria-label="Type DELETE to confirm"><button class="danger" type="submit">Delete permanently</button></form>
+    </details></div>`;
+  $("admin-threads").innerHTML = '<div id="admin-memory"></div>' + (html || '<p class="muted">No conversations yet.</p>') + daily + '<div id="admin-extras"></div>' + prof + manage;
+  const setSuspended = async (on, btn) => {
+    busy(btn, true, on ? "Suspending…" : "Restoring…");
+    const { error } = await sb.rpc("bu_admin_set_suspended", { p_rid: rel.relationship_id, p_suspend: on });
+    busy(btn, false);
+    if (error) return toast(error.message, "warn");
+    toast(on ? "Space suspended." : "Access restored.", "good");
+    rel.suspended_at = on ? new Date().toISOString() : null;
+    await loadAdmin();
+    openAdminRelationship(rel, document.querySelector(`.couple-item[data-id="${rel.relationship_id}"]`));
+  };
+  if ($("space-suspend")) $("space-suspend").onclick = (e) => setSuspended(true, e.target);
+  if ($("space-restore")) $("space-restore").onclick = (e) => setSuspended(false, e.target);
+  $("space-delete").onsubmit = async (e) => {
+    e.preventDefault();
+    const input = e.target.querySelector("input"), btn = e.target.querySelector("button");
+    if (input.value.trim() !== "DELETE") return toast("Type DELETE (in capitals) to confirm.", "warn");
+    busy(btn, true, "Deleting…");
+    // Their couple photo lives in storage under the space's folder; remove it first.
+    const bucket = sb.storage.from("couple-icons");
+    const { data: files } = await bucket.list(rel.relationship_id);
+    if (files?.length) await bucket.remove(files.map((f) => `${rel.relationship_id}/${f.name}`));
+    const { error } = await sb.rpc("bu_admin_delete_space", { p_rid: rel.relationship_id, p_confirm: "DELETE" });
+    busy(btn, false);
+    if (error) return toast(error.message, "warn");
+    toast("Space and accounts deleted.", "good");
+    $("admin-conversation").classList.add("hidden");
+    $("admin-empty").classList.remove("hidden");
+    loadAdmin();
+  };
   window.renderAdminMemory?.(rel);
   window.renderAdminExtras?.(rel, partners, nameOf);
   $("admin-agree").onsubmit = async (e) => {

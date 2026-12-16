@@ -1,6 +1,20 @@
 {
- "current": "3.3.0",
+ "current": "3.4.0",
  "releases": [
+  {
+   "version": "3.4.0",
+   "date": "2026-12-16T21:30:00+05:30",
+   "title": "Smoother email confirmation and Ashwini's space controls",
+   "type": "feature",
+   "changes": [
+    "After signing up, the 'Check your inbox' page moves on by itself once the email link is tapped (on this device or another), straight into the quick start.",
+    "Ashwini can suspend a couple's space (they see a 'space paused' screen; nothing is deleted) and restore it any time.",
+    "Ashwini can permanently delete a space and both partners' accounts, after typing DELETE to confirm.",
+    "Session takeaways: Ashwini can add takeaways from in-person sessions to a couple's memory. The couple sees them under 'From your sessions with Ashwini', and Ashwini AI uses them."
+   ],
+   "pr": null,
+   "by": "Claude"
+  },
   {
    "version": "3.3.0",
    "date": "2026-12-16T11:00:00+05:30",

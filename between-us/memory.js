@@ -5,6 +5,7 @@
 const SOURCE_LABEL = {
   chat: "Conversation", daily_question: "Question of the day", fight_repair: "Fight repair", decision: "Big decision",
   surprise_date: "Surprise date", love_challenge: "Love challenge", note: "Note you added",
+  ashwini_session: "From your sessions with Ashwini",
 };
 const STORY_HEADINGS = ["Who they are", "What's going well", "What they're working on", "What helps them", "Agreements and decisions", "Worth keeping in mind"];
 
@@ -66,7 +67,7 @@ window.openMemory = async () => {
   const items = data?.items || [];
   const groups = {};
   items.forEach((m) => (groups[m.source] ||= []).push(m));
-  const order = ["note", "fight_repair", "decision", "daily_question", "surprise_date", "love_challenge", "chat"];
+  const order = ["ashwini_session", "note", "fight_repair", "decision", "daily_question", "surprise_date", "love_challenge", "chat"];
   $("tool-body").innerHTML = `
     <div class="panel tool-panel story-panel">
       <div class="story-head"><p class="eyebrow">YOUR COUPLE STORY</p><span class="muted small" id="story-when">${data?.story_updated_at ? "Updated " + fmtDate(data.story_updated_at) : ""}</span></div>
@@ -142,7 +143,40 @@ window.renderAdminMemory = async (rel) => {
   const { data } = await sb.from("bu_couple_memory").select("story,story_updated_at,dirty").eq("relationship_id", rel.relationship_id).maybeSingle();
   box.innerHTML = `<div class="thread story-panel"><h3>Couple story <small>${data?.story_updated_at ? "updated " + fmtDate(data.story_updated_at) : "not written yet"}</small></h3>
     <div class="story">${data?.story ? storyHtml(data.story) : '<p class="muted small">Appears once the couple has used Between Us a little.</p>'}</div>
-    <button class="text-btn small" type="button" id="admin-story-rebuild">Rebuild from their latest activity</button></div>`;
+    <button class="text-btn small" type="button" id="admin-story-rebuild">Rebuild from their latest activity</button></div>
+    <div class="thread takeaways"><h3>Session takeaways <small>the couple sees these, and Ashwini AI uses them</small></h3>
+      <form id="takeaway-form" class="takeaway-form"><textarea rows="3" maxlength="1500" placeholder="e.g. Agreed to a 10-minute check-in before bed. Priya needs a heads-up before family visits; Nivas will talk to his mother himself." required></textarea><button class="primary" type="submit">Add to their memory</button></form>
+      <ul id="takeaway-list" class="takeaway-list"><li class="muted small">Loading…</li></ul></div>`;
+  const loadTakeaways = async () => {
+    const { data: list, error } = await sb.rpc("bu_admin_takeaways", { p_rid: rel.relationship_id });
+    $("takeaway-list").innerHTML = error ? `<li class="notice">${esc(error.message)}</li>`
+      : (list || []).map((t) => `<li><p>${esc(String(t.text).replace(/^Takeaway from a session with Ashwini \([^)]*\):\s*/, ""))}</p><small>${fmtDate(t.created_at)} · <button class="text-btn small" type="button" data-remove="${t.id}">Remove</button></small></li>`).join("")
+        || '<li class="muted small">No takeaways yet. Add what you agreed in a session and Ashwini AI will build on it.</li>';
+    $("takeaway-list").querySelectorAll("[data-remove]").forEach((b) => (b.onclick = async () => {
+      const { error: e2 } = await sb.rpc("bu_admin_remove_takeaway", { p_id: b.dataset.remove });
+      if (e2) return toast(e2.message, "warn");
+      toast("Removed from their memory.", "good");
+      loadTakeaways();
+    }));
+  };
+  loadTakeaways();
+  $("takeaway-form").onsubmit = async (e) => {
+    e.preventDefault();
+    const ta = e.target.querySelector("textarea"), btn = e.target.querySelector("button");
+    const text = ta.value.trim();
+    if (text.length < 3) return;
+    busy(btn, true, "Adding…");
+    const { error } = await sb.rpc("bu_admin_add_takeaway", { p_rid: rel.relationship_id, p_text: text });
+    busy(btn, false);
+    if (error) return toast(error.message, "warn");
+    ta.value = "";
+    toast("Added. Ashwini AI will use it from their next message.", "good");
+    loadTakeaways();
+    // Index it for the AI and fold it into the couple story in the background.
+    callFn("between-us-memory", { relationship_id: rel.relationship_id }).then(({ data: r }) => {
+      if (r?.story) { const st = box.querySelector(".story"); if (st) st.innerHTML = storyHtml(r.story); }
+    });
+  };
   $("admin-story-rebuild").onclick = async (e) => {
     busy(e.target, true, "Rebuilding…");
     const { data: r, error } = await callFn("between-us-memory", { relationship_id: rel.relationship_id, force: true });

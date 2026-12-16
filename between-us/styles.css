@@ -819,3 +819,32 @@ a.chip-btn{text-decoration:none;display:inline-flex;align-items:center}
 /* Onboarding checklist items are tappable shortcuts */
 .steps li[data-act] { cursor: pointer; }
 .steps li[data-act]:hover, .steps li[data-act]:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Email confirmation: waiting indicator */
+.waiting-line { display: flex; align-items: center; gap: 8px; }
+.dot-pulse { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex: none; animation: bu-pulse 1.4s ease-in-out infinite; }
+@keyframes bu-pulse { 0%, 100% { opacity: .25; transform: scale(.85); } 50% { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .dot-pulse { animation: none; } }
+
+/* Paused space */
+a.button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.paused-pill { font-size: 11px; padding: 2px 8px; background: #f6e7d8; color: #8a5a2b; vertical-align: middle; }
+.couple-item.is-suspended { opacity: .75; }
+
+/* Ashwini: session takeaways */
+.takeaway-form { display: grid; gap: 10px; margin-bottom: 14px; }
+.takeaway-form textarea { width: 100%; }
+.takeaway-form button { justify-self: start; }
+.takeaway-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.takeaway-list li { border-left: 3px solid var(--gold); background: var(--paper); padding: 10px 14px; border-radius: 0 10px 10px 0; }
+.takeaway-list li p { margin: 0 0 4px; }
+
+/* Ashwini: manage space */
+.danger-zone { border-color: #ecd6cf; }
+.danger-zone .secondary { margin-top: 4px; }
+.delete-box { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 14px; }
+.delete-box summary { cursor: pointer; color: #9b3b2a; font-weight: 600; }
+.delete-form { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+.delete-form input { flex: 1 1 200px; }
+button.danger { background: #9b3b2a; color: #fff; border: 0; border-radius: 9px; padding: 13px 19px; font-weight: 600; cursor: pointer; }
+button.danger:hover { background: #82301f; }
