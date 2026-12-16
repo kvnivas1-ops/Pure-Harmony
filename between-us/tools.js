@@ -680,18 +680,27 @@ async function renderDate() {
 async function renderLove() {
   const body = $("love-body");
   if (!body) return;
-  if (!T.partner) { body.innerHTML = `<h2>Love that lands</h2><p class="muted small">Once your partner joins and fills their profile, you'll get a small weekly challenge to show love the way they feel it most.</p>`; return; }
-  if (!T.me.profile_done) { body.innerHTML = `<h2>Love that lands</h2><p class="muted small">Finish your profile to get your weekly challenge.</p>`; return; }
+  if (!T.partner) { body.innerHTML = `<h2>Love that lands</h2><p class="muted small">Once your partner joins, you'll get a small weekly challenge to show love the way they feel it most.</p>`; return; }
   const { data, error } = await tool({ action: "love_current" });
   if (error) { body.innerHTML = `<p class="muted small">${esc(error)}</p>`; return; }
-  if (data.needs_partner_profile) { body.innerHTML = `<h2>Love that lands</h2><p class="muted small">When ${esc(partnerName())} finishes their profile, you'll get a weekly challenge built around how they feel loved.</p>`; return; }
+  // Your partner's challenge is built from how *you* feel loved: a 20-second nudge if that's missing.
+  const askMine = window.myProfileAnswers && !window.myProfileAnswers.feel_loved
+    ? `<p class="incoming">💛 Want ${esc(partnerName())} to get a challenge for you too? <button class="text-btn" type="button" id="love-mine">Answer 4 quick romance questions</button></p>` : "";
+  const bindMine = () => { const b = $("love-mine"); if (b) b.onclick = () => window.openProfileSection?.("romance"); };
+  if (data.needs_partner_profile) {
+    body.innerHTML = `<h2>Love that lands</h2><p class="muted small">When ${esc(partnerName())} answers 4 quick romance questions, you'll get a weekly challenge built around how they feel loved.</p><button class="secondary" type="button" id="love-nudge">Nudge on WhatsApp</button>${askMine}`;
+    $("love-nudge").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`Can you answer the 4 romance questions in Between Us? Takes 20 seconds, and I get a little weekly challenge to love you the way you like: ${location.origin + location.pathname}`), "_blank");
+    bindMine();
+    return;
+  }
   const c = data.challenge;
   const done = c.tasks.filter((t) => t.done).length;
   const inc = data.incoming;
   body.innerHTML = `<h2>${esc(c.title)}</h2><p class="date-why">${esc(c.why || "")}</p>
     <ul class="love-tasks">${c.tasks.map((t, i) => `<li><label><input type="checkbox" data-i="${i}" ${t.done ? "checked" : ""}><span>${esc(t.text)}</span></label></li>`).join("")}</ul>
     <div class="love-foot"><span class="progress"><i style="width:${(done / c.tasks.length) * 100}%"></i></span><small>${done} of ${c.tasks.length} done · it's a surprise for ${esc(partnerName())}</small></div>
-    ${inc ? `<p class="incoming">💛 ${esc(partnerName())} is doing a challenge for you this week: <b>${inc.done} of ${inc.total}</b> done.</p>` : ""}`;
+    ${inc ? `<p class="incoming">💛 ${esc(partnerName())} is doing a challenge for you this week: <b>${inc.done} of ${inc.total}</b> done.</p>` : ""}${inc ? "" : askMine}`;
+  bindMine();
   body.querySelectorAll("[data-i]").forEach((cb) => (cb.onchange = async () => {
     const { error } = await sb.rpc("bu_love_toggle", { p_id: c.id, p_index: Number(cb.dataset.i), p_done: cb.checked });
     if (error) return toast(error.message, "warn");

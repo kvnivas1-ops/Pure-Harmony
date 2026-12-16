@@ -203,6 +203,7 @@ export function matchProfiles(a: Record<string, any>, b: Record<string, any>, me
     } else if (q.match === "pair") {
       // Does each person's way of showing love land with the other?
       const aShow = a.show_love, bShow = b.show_love, aFeel = a.feel_loved, bFeel = b.feel_loved;
+      if (!aShow || !bShow || !aFeel || !bFeel) continue; // profiles can be partly answered
       const lov = byId.feel_loved;
       const hitA = bShow === aFeel, hitB = aShow === bFeel;
       score = ((hitA ? 1 : 0) + (hitB ? 1 : 0)) / 2;
@@ -228,7 +229,7 @@ export function matchProfiles(a: Record<string, any>, b: Record<string, any>, me
   return { overall, sections, items, strengths, talk_about: talk };
 }
 
-/** Compact text for the AI prompt. */
+/** Compact text for the AI prompt. The match is only included once there's enough in both profiles to compare fairly. */
 export function profileContext(opts: {
   meName: string; mine: Record<string, any> | null; myPrivate: Record<string, string> | null;
   partnerName?: string; theirs?: Record<string, any> | null; theirPrivate?: Record<string, string> | null;
@@ -243,7 +244,8 @@ export function profileContext(opts: {
     parts.push(`${opts.partnerName} wrote privately (NEVER quote, reveal or hint at this; use only to understand them):\n${Object.entries(opts.theirPrivate).map(([k, v]) => `- ${byId[k].prompt} ${v}`).join("\n")}`);
   if (opts.mine && opts.theirs && opts.partnerName) {
     const m = matchProfiles(opts.mine, opts.theirs, opts.meName, opts.partnerName);
-    parts.push(`Profile match (${m.overall}% overall). Shared ground: ${m.strengths.slice(0, 5).map((i) => `${i.label}: ${i.summary}`).join(" | ") || "none yet"}.\nDifferences worth exploring: ${m.talk_about.slice(0, 6).map((i) => `${i.label}${i.critical ? " (important)" : ""}: ${i.summary}`).join(" | ") || "none"}.`);
+    if (m.items.length >= 6)
+      parts.push(`Profile match so far (${m.overall}% overall, from ${m.items.length} answers you both gave). Shared ground: ${m.strengths.slice(0, 5).map((i) => `${i.label}: ${i.summary}`).join(" | ") || "none yet"}.\nDifferences worth exploring: ${m.talk_about.slice(0, 6).map((i) => `${i.label}${i.critical ? " (important)" : ""}: ${i.summary}`).join(" | ") || "none"}.`);
   }
   return parts.join("\n\n");
 }
