@@ -167,10 +167,41 @@
       .top-link{font-size:11px}
       .brand{font-size:10px}
       .brand-logo-wrap,.brand-logo{width:36px;height:36px}.brand-logo-wrap{flex-basis:36px}
-      .hero{padding-top:42px}
-      h1{font-size:44px}
-      .lead{font-size:15px}
-      .hero-art{min-height:340px;padding:20px}
+      .hero{padding:34px 0 38px;gap:22px}
+      h1{font-size:clamp(36px,10.5vw,44px);line-height:1.08;margin-bottom:16px}
+      .eyebrow{font-size:9px;letter-spacing:.15em;margin-bottom:12px}
+      .lead{font-size:15px;line-height:1.68;margin-bottom:20px}
+      .actions{display:grid;grid-template-columns:1fr;gap:13px;align-items:stretch}
+      .actions .btn{width:100%;min-height:50px;padding:14px 16px}
+      .actions .btn-quiet{text-align:center;padding:5px}
+      .trust{gap:9px 14px;font-size:11px;margin-top:17px}
+      .product-note{font-size:11px;margin-top:17px;padding:13px 14px}
+      .hero-art{height:auto;min-height:0;padding:0;border-radius:18px;aspect-ratio:1.18}
+      .hero-image{min-height:0;height:100%;object-fit:cover}
+      .section{padding:43px 0}
+      .section-head{margin-bottom:24px}
+      h2{font-size:clamp(31px,8.5vw,38px);line-height:1.13}
+      .intro{font-size:14px;line-height:1.72}
+      .problem-grid,.steps,.feature-grid,.before-after{grid-template-columns:1fr}
+      .problem,.feature,.step{padding:19px}
+      .soft{padding:24px 18px;border-radius:18px}
+      .memory{padding:25px 19px;border-radius:18px;gap:18px}
+      .story{gap:20px}
+      .portrait{max-width:150px}
+      .demo{padding:17px;border-radius:16px}
+      .demo-controls{width:100%;display:grid;grid-template-columns:1fr;gap:7px}
+      .demo-controls button{width:100%;text-align:left;padding:11px 13px}
+      .demo-output{font-size:13px;padding:16px;min-height:0}
+      .final{padding:40px 18px;margin:38px 0;border-radius:18px}
+      .final .btn{width:100%;min-height:50px}
+      .indian-panel,.therapy-panel{padding:24px 18px;border-radius:18px}
+      .indian-points{grid-template-columns:1fr;gap:9px}
+      .therapy-panel{grid-template-columns:1fr;gap:22px}
+      .therapy-action .btn{width:100%;min-height:50px}
+      details{padding:16px 0}
+      summary{font-size:13px;line-height:1.5;padding-right:20px}
+      details p{font-size:12px;line-height:1.75}
+      footer{padding-bottom:22px}
       .section{padding:55px 0}
       .problem-grid,.steps,.feature-grid,.before-after{grid-template-columns:1fr}
       .problem{padding:19px}
@@ -183,6 +214,24 @@
       .sticky .btn{width:100%;padding:13px}
       body{padding-bottom:68px}
     }
+
+    .indian-panel{background:#eaf0e9;border:1px solid #dce7dc;border-radius:24px;padding:42px}
+    .indian-panel .section-head{max-width:850px;margin-bottom:25px}
+    .indian-points{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .indian-points>div{background:#fffefa;border:1px solid #dfe7dc;border-radius:13px;padding:17px}
+    .indian-points b,.indian-points span{display:block}
+    .indian-points b{font-size:13px;margin-bottom:6px}
+    .indian-points span{font-size:12px;line-height:1.65;color:var(--muted)}
+    .therapy-panel{display:grid;grid-template-columns:1.25fr .75fr;gap:36px;align-items:center;background:#294b3d;color:#fffefa;border-radius:24px;padding:42px}
+    .therapy-panel .eyebrow{color:#d8bd91}
+    .therapy-panel h2 em{color:#d8bd91}
+    .therapy-panel p{font-size:14px;line-height:1.8;color:#e0e8e0}
+    .therapy-panel .therapy-meta{font-size:12px;color:#c5d3c9}
+    .therapy-action{display:flex;flex-direction:column;align-items:flex-start;gap:8px;background:#ffffff12;border:1px solid #ffffff25;border-radius:16px;padding:23px}
+    .therapy-action span{font-size:11px;color:#dce6dc}
+    .therapy-action strong{font:500 27px 'Playfair Display';color:#fffefa}
+    .therapy-action .btn-primary{margin-top:12px;background:#fffefa;color:var(--green)}
+    .therapy-call{font-size:11px;color:#e0e8e0;text-decoration:none;line-height:1.6}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
   </style>
 </head>
@@ -204,13 +253,13 @@
         <div>
           <p class="eyebrow">AN AI RELATIONSHIP COMPANION APP · FREE TO START</p>
           <h1>How to stop fighting in your marriage. <em>Start with a better conversation.</em></h1>
-          <p class="lead">Fighting with your wife or husband? Struggling to control your anger, or having the same argument again and again? Ashwini AI, inside the Between Us app, helps you understand what is fuelling the conflict, reflect on both perspectives and find practical ways to resolve disagreements without the blame game.</p>
+          <p class="lead">Fighting with your wife or husband? Having the same argument again and again? Between Us helps you understand what is fuelling the conflict, hear both perspectives and find a more thoughtful way forward. It is built with Indian couples in mind, because relationships here are shaped by family ties, cultural expectations and responsibilities that generic advice can easily miss.</p>
           <div class="actions">
             <a class="btn btn-primary" href="/between-us/?utm_source=google&utm_medium=cpc&utm_campaign=fights-in-marriage">Download Between Us · Start free <span aria-hidden="true">→</span></a>
-            <a class="btn-quiet" href="#ashwini-ai">Meet Ashwini AI ↓</a>
+            <a class="btn-quiet" href="#indian-couples">Why it is different ↓</a>
           </div>
-          <ul class="trust"><li>Understand both perspectives</li><li>Work through anger and reactions</li><li>Free to use right now</li></ul>
-          <div class="product-note"><strong>What it is:</strong> Between Us is an AI-powered relationship companion app. Ashwini AI is the companion inside the app, not a live therapy session with Ashwini. Professional counselling through Pure Harmony is a separate service.</div>
+          <ul class="trust"><li>Built for Indian couples</li><li>Private reflections for both partners</li><li>Therapy with Ashwini also available</li></ul>
+          <div class="product-note"><strong>Two kinds of support, one place:</strong> Use Between Us for everyday reflection and communication, or book a professional therapy session with Ashwini Rao through Pure Harmony. The app is not a substitute for therapy.</div>
         </div>
         <div class="hero-art">
           <img class="hero-image" src="/assets/img/Couple%20Arguing.png" alt="An Indian couple having an intense disagreement at home" width="1200" height="1024" fetchpriority="high">
@@ -265,6 +314,24 @@
         </div>
       </section>
 
+
+      <section class="section" id="indian-couples">
+        <div class="indian-panel">
+          <div class="section-head">
+            <p class="eyebrow">MADE WITH INDIAN COUPLES IN MIND</p>
+            <h2>Indian marriages have their own context. <em>Your relationship support should understand it.</em></h2>
+            <p class="intro">A lot of relationship psychology was developed and tested in Western social settings. Its core insights can be valuable, but applying them directly to Indian relationships can miss important context. Here, a disagreement may involve not just two partners, but parents, in-laws, joint-family expectations, financial responsibilities, parenting, language, traditions and the pressure to balance two families.</p>
+            <p class="intro">Between Us brings those realities into the conversation. It is shaped around Indian family and cultural dynamics, and can personalise its guidance using the relationship context you choose to share. Instead of handing every couple the same generic advice, it aims to understand what this issue means in your home, your family and your relationship.</p>
+          </div>
+          <div class="indian-points">
+            <div><b>Family is part of the relationship</b><span>Navigate in-law dynamics, parents, family visits and boundaries with care.</span></div>
+            <div><b>Responsibilities are shared differently</b><span>Talk through household work, caregiving, money and expectations without assumptions.</span></div>
+            <div><b>Culture shapes communication</b><span>Make room for language, traditions, festivals, social expectations and personal values.</span></div>
+            <div><b>Your story is not a template</b><span>Relationship memory helps future conversations take your shared context into account.</span></div>
+          </div>
+        </div>
+      </section>
+
       <section class="section">
         <div class="memory">
           <div>
@@ -295,6 +362,18 @@
         </div>
       </section>
 
+      <section class="section" id="book-therapy">
+        <div class="therapy-panel">
+          <div>
+            <p class="eyebrow">WHEN YOU NEED A HUMAN, PROFESSIONAL SPACE</p>
+            <h2>Sometimes an app helps you begin. <em>Therapy helps you go deeper.</em></h2>
+            <p>Alongside Between Us, you can book an actual couple therapy session with Ashwini Rao, counselling psychologist and founder of Pure Harmony. Work through recurring conflict, communication breakdowns, trust concerns or family-related stress with a trained professional.</p>
+            <p class="therapy-meta">Choose professional support when you want guided sessions, a deeper understanding of relationship patterns or help navigating a difficult phase together.</p>
+          </div>
+          <div class="therapy-action"><span>Professional couple therapy with</span><strong>Ashwini Rao</strong><span>Counselling Psychologist · Pure Harmony</span><a class="btn btn-primary" href="/book.html">Book a therapy session <span aria-hidden="true">→</span></a><a class="therapy-call" href="tel:+919840761162">Prefer to speak first? +91 98407 61162</a></div>
+        </div>
+      </section>
+
       <section class="section">
         <div class="section-head">
           <p class="eyebrow">A SMALL SHIFT IN THE CONVERSATION</p>
@@ -315,7 +394,8 @@
           <details><summary>How can I know who is wrong in an argument?</summary><p>Ashwini AI is not designed to declare one partner right and the other wrong. It helps you consider both perspectives, recognise how each person may be contributing to the conflict and identify a way forward without blame.</p></details>
           <details><summary>How does Between Us help after a fight?</summary><p>Each partner can write their side privately. After both have shared and completed a short reflection, Between Us can prepare a fair, blame-free summary of each perspective, suggest words to reopen the conversation and offer a practical repair step.</p></details>
           <details><summary>Does Between Us remember our relationship?</summary><p>Between Us builds a relationship memory from information and moments shared in the app, so future guidance can take relevant context into account. Private reflections are not shown verbatim to the other partner. You can review and manage what the app remembers.</p></details>
-          <details><summary>Is Between Us designed for Indian couples?</summary><p>Yes. It is designed with Indian relationship and family contexts in mind, including conversations about in-laws, joint-family expectations, money, festivals, parenting and balancing two families.</p></details>
+          <details><summary>Why does relationship support need to understand Indian culture?</summary><p>Relationship psychology offers useful foundations, but the way couples experience conflict is shaped by their social and cultural context. In India, family involvement, responsibilities towards parents, joint-family living, traditions, finances and expectations around marriage can all influence a disagreement. Between Us is designed to take these realities into account and personalise support to the context you share.</p></details>
+          <details><summary>Can I book an actual therapy session with Ashwini?</summary><p>Yes. You can book professional couple therapy with Ashwini Rao through Pure Harmony. Therapy sessions are separate from the Between Us app and are conducted by Ashwini as a counselling psychologist. <a href="/book.html">Book a session here</a>.</p></details>
           <details><summary>Is Between Us a therapy service? Is Ashwini AI a real therapist?</summary><p>No. Between Us is an AI-powered relationship companion app. Ashwini AI is the AI companion inside the app, shaped by Ashwini Rao’s professional approach. It is not Ashwini herself and using the app is not a therapy session. Professional counselling with Ashwini through Pure Harmony is a separate service.</p></details>
           <details><summary>Is Between Us free to use?</summary><p>Yes. Between Us is free to use right now. Download or open the app, create your account and start exploring Ashwini AI.</p></details>
           <details><summary>Is Between Us a replacement for marriage counselling?</summary><p>No. Between Us is an AI relationship companion for everyday reflection and communication. It does not diagnose or treat mental health conditions and is not a substitute for professional counselling or emergency support. If conflict involves fear, coercion or violence, prioritise safety and seek qualified, in-person support.</p></details>
