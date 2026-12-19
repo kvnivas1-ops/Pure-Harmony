@@ -233,7 +233,19 @@
     .therapy-action .btn-primary{margin-top:12px;background:#fffefa;color:var(--green)}
     .therapy-call{font-size:11px;color:#e0e8e0;text-decoration:none;line-height:1.6}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-  </style>
+  
+    .reviews-section{padding-top:52px;padding-bottom:64px;background:#edf1e9;border-top:1px solid #dce7dc;border-bottom:1px solid #dce7dc}
+    .reviews-head{text-align:center;max-width:760px;margin:0 auto 30px}
+    .reviews-head .intro{margin-left:auto;margin-right:auto}
+    .reviews-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+    .review-card{background:var(--paper);border:1px solid #dfe7dc;border-radius:16px;padding:20px;display:flex;flex-direction:column;min-height:220px}
+    .review-stars{font-size:14px;letter-spacing:2px;color:#b18b5e;margin-bottom:13px}
+    .review-card blockquote{font-family:'Playfair Display',serif;font-size:16px;line-height:1.55;color:var(--ink);margin:0 0 18px;flex:1}
+    .review-card p{font-size:11px;color:var(--muted);margin:0}
+    .reviews-disclaimer{font-size:10px;color:#78857b;line-height:1.6;text-align:center;margin:18px auto 0}
+    @media(max-width:800px){.reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:540px){.reviews-section{padding:44px 0}.reviews-grid{grid-template-columns:1fr;gap:10px}.review-card{min-height:0;padding:18px}.review-card blockquote{font-size:16px;margin-bottom:14px}.reviews-head{margin-bottom:23px}}
+</style>
 </head>
 <body>
   <div class="wrap">
@@ -263,6 +275,50 @@
         </div>
         <div class="hero-art">
           <img class="hero-image" src="/assets/img/Couple%20Arguing.png" alt="An Indian couple having an intense disagreement at home" width="1200" height="1024" fetchpriority="high">
+        </div>
+      </section>
+
+      <section class="section reviews-section" id="couple-reviews">
+        <div class="section-head reviews-head">
+          <p class="eyebrow">REAL EXPERIENCES WITH COUPLE THERAPY</p>
+          <h2>Trusted by <em>100+ couples</em> across India</h2>
+          <p class="intro">A few words from couples who have worked with Ashwini to understand each other, communicate differently and navigate difficult phases together.</p>
+        </div>
+        <div class="reviews-grid">
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“Ashwini made it very easy for both of us to open up. We understood where our reactions were coming from and stopped seeing each other as enemies.”</blockquote>
+            <p>Couple, married 5+ years</p>
+          </article>
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“We were nervous about the idea of therapy. It actually felt like a gentle, neutral space where we could finally talk without shouting.”</blockquote>
+            <p>Working professionals, Chennai</p>
+          </article>
+          <article class="review-card">
+            <div class="review-stars" aria-label="4 out of 5 stars">★★★★☆</div>
+            <blockquote>“She never took sides, but also did not allow us to avoid tough topics. That balance helped us a lot.”</blockquote>
+            <p>Couple with young child</p>
+          </article>
+          <article class="review-card">
+            <div class="review-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <blockquote>“Small suggestions she gave for our daily routine made a big difference. The house feels calmer now.”</blockquote>
+            <p>Couple in different work shifts</p>
+          </article>
+        </div>
+        <p class="reviews-disclaimer">Shared with client permission. Names and identifying details have been changed to protect confidentiality.</p>
+      </section>
+
+      <section class="section" id="clinical-experience">
+        <div class="story">
+          <div><img class="portrait" src="../img/ashwini-rao-portrait.jpg" alt="Ashwini Rao, counselling psychologist and founder of Pure Harmony" loading="lazy"></div>
+          <div>
+            <p class="eyebrow">BUILT WITH CLINICAL EXPERIENCE AND CULTURAL CONTEXT</p>
+            <h2>Psychology-informed. <em>Rooted in Indian relationships.</em></h2>
+            <p class="intro">Between Us was developed with Ashwini Rao, counselling psychologist, couple therapist and founder of Pure Harmony. Her experience working with couples informs the product's approach to listening, conflict patterns, emotional needs and repair. The AI is also designed around the realities many Indian couples navigate, including family expectations, in-laws, parenting, finances and cultural responsibilities.</p>
+            <p class="credentials">Ashwini holds an M.Sc. and M.Phil. in Psychology and has more than eight years of experience in marriage and relationship counselling. Between Us is an AI companion shaped by her professional approach, not a therapy session with Ashwini. AI responses are clearly distinguished from messages written by the psychologist.</p>
+            <a class="btn-quiet" href="/ashwini-rao.html">Know more about Ashwini Rao ↗</a>
+          </div>
         </div>
       </section>
 
@@ -353,18 +409,7 @@
         </div>
       </section>
 
-      <section class="section">
-        <div class="story">
-          <div><img class="portrait" src="../img/ashwini-rao-portrait.jpg" alt="Ashwini Rao, counselling psychologist and founder of Pure Harmony" loading="lazy"></div>
-          <div>
-            <p class="eyebrow">BUILT WITH CLINICAL EXPERIENCE AND CULTURAL CONTEXT</p>
-            <h2>Psychology-informed. <em>Rooted in Indian relationships.</em></h2>
-            <p class="intro">Between Us was developed with Ashwini Rao, counselling psychologist, couple therapist and founder of Pure Harmony. Her experience working with couples informs the product's approach to listening, conflict patterns, emotional needs and repair. The AI is also designed around the realities many Indian couples navigate, including family expectations, in-laws, parenting, finances and cultural responsibilities.</p>
-            <p class="credentials">Ashwini holds an M.Sc. and M.Phil. in Psychology and has more than eight years of experience in marriage and relationship counselling. Between Us is an AI companion shaped by her professional approach, not a therapy session with Ashwini. AI responses are clearly distinguished from messages written by the psychologist.</p>
-            <a class="btn-quiet" href="/ashwini-rao.html">Know more about Ashwini Rao ↗</a>
-          </div>
-        </div>
-      </section>
+      
 
       <section class="section" id="book-therapy">
         <div class="therapy-panel">
