@@ -862,3 +862,10 @@ button.danger:hover { background: #82301f; }
 .lp-reviews-disclaimer{font-size:10px;color:#78857b;line-height:1.6;text-align:center;margin:18px auto 0;padding:0 18px}
 @media(max-width:900px){.lp-reviews-grid{grid-template-columns:repeat(2,minmax(0,1fr));padding:0 20px}}
 @media(max-width:540px){.lp-reviews{padding:42px 0 48px}.lp-reviews-grid{grid-template-columns:1fr;padding:0 15px}.lp-review-card{min-height:0;padding:18px}.lp-review-card blockquote{font-size:15px}}
+
+/* First-fold social proof and founder note */
+.lp-hero-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.lp-couple-trust{display:inline-flex;align-items:center;gap:7px;color:#53665a;font-size:12px;font-weight:600;white-space:nowrap}
+.lp-built-by{margin:12px 0 0;color:#68766e;font-size:12px;letter-spacing:.015em}
+.lp-built-by span{display:inline-block;margin-left:2px;font-size:13px;vertical-align:-1px}
+@media(max-width:540px){.lp-hero-actions{gap:12px}.lp-couple-trust{font-size:11px}.lp-built-by{margin-top:10px}}
