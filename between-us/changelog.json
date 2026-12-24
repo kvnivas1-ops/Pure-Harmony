@@ -1,6 +1,21 @@
 {
- "current": "3.5.0",
+ "current": "3.6.0",
  "releases": [
+  {
+   "version": "3.6.0",
+   "date": "2026-12-24T13:30:00+05:30",
+   "title": "New navigation: menu and a summary home screen",
+   "type": "improvement",
+   "changes": [
+    "A ☰ menu on every screen lists every feature, grouped into Talk, Every day, When it's hard, Closer together and Us. Each item opens that feature directly.",
+    "Home is now a short summary: tonight's GoodNight, how you both feel today and today's question, the shared conversation, quick buttons for hard moments, this week's tiles and the couple story.",
+    "Check-in and question, surprise date and love challenge, agreements, and partner/profile/private space each moved to their own page.",
+    "The phone's back button now works inside the app (pages, tools, conversations and GoodNight), instead of leaving it.",
+    "Cleaner mobile header: smaller greeting; Pricing and Sign out moved into the menu."
+   ],
+   "pr": null,
+   "by": "Claude"
+  },
   {
    "version": "3.5.0",
    "date": "2026-12-24T11:30:00+05:30",
