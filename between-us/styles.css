@@ -967,3 +967,72 @@ button.danger:hover { background: #82301f; }
   .gn-sealed .gn-light.me,.gn-merge .gn-light{animation:none}
   .gn-entry,.gn-closing{animation:none;opacity:1}
 }
+
+/* ===================== Menu (☰) ===================== */
+.menu-btn{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--paper);display:inline-flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;cursor:pointer;padding:0;margin-right:10px;flex:none}
+.menu-btn span{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink)}
+.menu-btn:hover{border-color:#a9bfb0}
+.menu-scrim{position:fixed;inset:0;background:rgba(20,30,25,.38);z-index:70}
+.app-menu{position:fixed;top:0;left:0;bottom:0;width:min(320px,86vw);z-index:71;background:var(--paper);box-shadow:8px 0 40px rgba(20,30,25,.18);
+  overflow-y:auto;padding:14px 12px 28px;transform:translateX(-105%);transition:transform .22s ease;visibility:hidden}
+.app-menu.open{transform:none;visibility:visible}
+.menu-head{display:flex;justify-content:space-between;align-items:center;padding:6px 10px 10px}
+.menu-head .brand-name{font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ink)}
+.menu-close{border:0;background:none;font-size:28px;line-height:1;color:var(--muted);cursor:pointer;padding:2px 6px}
+.menu-group{margin:16px 10px 4px;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:11px 10px;font:inherit;font-size:15px;
+  color:var(--ink);text-align:left;cursor:pointer;text-decoration:none}
+.menu-item span{width:24px;text-align:center;font-size:18px;flex:none}
+.menu-item:hover,.menu-item:focus-visible{background:var(--green2);outline:none}
+.menu-item.active{background:var(--green2);font-weight:700;color:var(--green)}
+.menu-signout{margin-top:14px;border-top:1px solid var(--line);border-radius:0;padding-top:16px;color:var(--muted)}
+body.menu-open{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.app-menu{transition:none}}
+
+/* ===================== Pages ===================== */
+.page-head{margin:6px 0 22px}
+.page-head .back-btn{border:0;background:none;color:var(--muted);font:600 13px 'DM Sans',sans-serif;cursor:pointer;padding:0;margin-bottom:10px}
+.page-head .title{font-family:'Playfair Display',serif;font-weight:500;font-size:clamp(30px,5vw,40px);line-height:1.1;margin:0 0 6px;letter-spacing:-.02em}
+.page-head .muted{margin:0}
+
+/* ===================== Home summary ===================== */
+.home-today{margin:0 0 14px}
+.home-today-btn{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:16px 18px;cursor:pointer;
+  font:inherit;color:var(--ink);box-shadow:var(--shadow)}
+.home-today-btn:hover{border-color:#a9bfb0}
+.ht-row{display:flex;align-items:center;gap:12px;padding:4px 0;font-size:15px}
+.ht-face{width:34px;height:34px;border-radius:50%;background:var(--green2);display:grid;place-items:center;font-size:19px;flex:none}
+.ht-q{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:14px;color:var(--ink);line-height:1.45}
+.ht-go{display:inline-block;margin-top:10px;font-weight:700;color:var(--green);font-size:14px}
+#client-view > .bu-page > .tile-shared{width:100%;margin:0 0 14px}
+.home-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 14px}
+.quick-btn{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:14px 8px;
+  font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;text-align:center;line-height:1.25}
+.quick-btn span{font-size:22px}
+.quick-btn:hover{border-color:#a9bfb0}
+.home-week{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 18px}
+.week-tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:14px 16px;
+  font:inherit;color:var(--ink);cursor:pointer;text-align:left}
+.week-tile b{font-size:14px}
+.week-tile small{color:var(--muted);font-size:12px;line-height:1.4}
+.week-tile .wt-ico{font-size:20px;margin-bottom:2px}
+.week-tile:hover{border-color:#a9bfb0}
+
+@media (max-width:760px){
+  #client-view .welcome-row{flex-direction:row;align-items:center;margin:0 0 14px;gap:12px}
+  #client-view .welcome-row .title{font-size:26px;margin:2px 0 2px}
+  #client-view .welcome-row .eyebrow{display:none}
+  #client-view .welcome-row #client-subtitle{font-size:13px;margin:0}
+  #client-view .welcome-row .couple-photo{width:52px;height:52px;flex:none}
+  #client-view .welcome-row .pill{display:none}
+  .home-quick{grid-template-columns:repeat(4,1fr);gap:8px}
+  .quick-btn{padding:12px 4px;font-size:11.5px}
+  .quick-btn span{font-size:20px}
+  .home-week{grid-template-columns:1fr;gap:8px}
+  .week-tile{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:10px;padding:12px 14px}
+  .week-tile small{flex-basis:100%;padding-left:30px}
+  .topbar #session-label,.topbar #logout{display:none}
+}
+.topbar .menu-btn:not(.hidden) + .brand{margin-right:auto}
+@media (max-width:760px){.topbar .menu-btn:not(.hidden) ~ .bu-nav{display:none}}

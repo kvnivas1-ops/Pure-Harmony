@@ -357,6 +357,7 @@ async function renderClient() {
       const act = li.dataset.act;
       if (act === "shared") return openConversation("shared");
       if (act === "profile") return openNextProfileSection();
+      if (act === "invite" && window.showPartnerCard) return window.showPartnerCard();
       const el = $(act === "invite" ? "card-partner" : "card-install");
       if (el && !el.classList.contains("hidden")) el.scrollIntoView({ behavior: "smooth", block: "center" });
     };
@@ -380,6 +381,7 @@ async function renderClient() {
   renderAgreements();
   window.renderToolsDashboard?.(s, me, partner);
   window.renderGoodnight?.(s, partner);
+  window.afterClientRender?.();
 
   renderPlan();
 }
@@ -718,9 +720,10 @@ const today = { data: null, picked: null, editing: false };
 async function renderToday(partner) {
   const grid = document.querySelector(".today-grid");
   const { data, error } = await sb.rpc("bu_today");
-  if (error || !data) { grid.classList.add("hidden"); return; }
+  if (error || !data) { grid.classList.add("hidden"); window.renderHomeToday?.(null); return; }
   grid.classList.remove("hidden");
   today.data = data;
+  window.renderHomeToday?.(data, partner);
   const pName = partner?.name;
   const mine = data.my_checkin;
   const picked = today.picked || mine?.mood;
@@ -903,7 +906,7 @@ async function openConversation(kind) {
     banner.innerHTML = `<a class="chip-btn" href="${bookLink()}" target="_blank" rel="noopener" title="Book a session with the real Ashwini on WhatsApp">Book Ashwini</a><button class="chip-btn strong" id="banner-shared" type="button">Shared conversation →</button>`;
   }
   banner.classList.remove("hidden");
-  $("banner-invite") && ($("banner-invite").onclick = () => renderClient().then(() => document.getElementById("card-partner").scrollIntoView({ behavior: "smooth" })));
+  $("banner-invite") && ($("banner-invite").onclick = () => renderClient().then(() => (window.showPartnerCard ? window.showPartnerCard() : document.getElementById("card-partner").scrollIntoView({ behavior: "smooth" }))));
   $("banner-nudge") && ($("banner-nudge").onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`I've written something in our Between Us conversation. Have a look when you can and add your side: ${APP_URL}`), "_blank"));
   $("banner-private") && ($("banner-private").onclick = () => openConversation("individual"));
   $("banner-shared") && ($("banner-shared").onclick = () => openConversation("shared"));
