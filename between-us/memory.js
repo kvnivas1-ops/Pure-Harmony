@@ -5,7 +5,7 @@
 const SOURCE_LABEL = {
   chat: "Conversation", daily_question: "Question of the day", fight_repair: "Fight repair", decision: "Big decision",
   surprise_date: "Surprise date", love_challenge: "Love challenge", note: "Note you added",
-  ashwini_session: "From your sessions with Ashwini",
+  ashwini_session: "From your sessions with Ashwini", goodnight: "GoodNight",
 };
 const STORY_HEADINGS = ["Who they are", "What's going well", "What they're working on", "What helps them", "Agreements and decisions", "Worth keeping in mind"];
 
@@ -67,7 +67,7 @@ window.openMemory = async () => {
   const items = data?.items || [];
   const groups = {};
   items.forEach((m) => (groups[m.source] ||= []).push(m));
-  const order = ["ashwini_session", "note", "fight_repair", "decision", "daily_question", "surprise_date", "love_challenge", "chat"];
+  const order = ["ashwini_session", "note", "fight_repair", "decision", "goodnight", "daily_question", "surprise_date", "love_challenge", "chat"];
   $("tool-body").innerHTML = `
     <div class="panel tool-panel story-panel">
       <div class="story-head"><p class="eyebrow">YOUR COUPLE STORY</p><span class="muted small" id="story-when">${data?.story_updated_at ? "Updated " + fmtDate(data.story_updated_at) : ""}</span></div>

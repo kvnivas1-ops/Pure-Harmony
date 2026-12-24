@@ -21,7 +21,7 @@ const fmtTime = (d) => new Date(d).toLocaleString(undefined, { day: "numeric", m
 const state = { user: null, summary: null, conversation: null, poll: null, authMode: "login", routing: false, recovery: false };
 
 /* ---------- small UI helpers ---------- */
-const VIEWS = ["boot-view", "auth-view", "check-email-view", "paused-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "tool-view", "admin-view"];
+const VIEWS = ["boot-view", "auth-view", "check-email-view", "paused-view", "reset-view", "consent-view", "profile-view", "match-view", "client-view", "conversation-view", "tool-view", "admin-view", "goodnight-view"];
 function show(id) {
   $("public-landing")?.classList.toggle("hidden", id !== "public-landing");
   VIEWS.forEach((v) => $(v).classList.toggle("hidden", v !== id));
@@ -379,6 +379,7 @@ async function renderClient() {
   renderToday(partner);
   renderAgreements();
   window.renderToolsDashboard?.(s, me, partner);
+  window.renderGoodnight?.(s, partner);
 
   renderPlan();
 }
