@@ -1,6 +1,23 @@
 {
- "current": "3.6.0",
+ "current": "3.7.0",
  "releases": [
+  {
+   "version": "3.7.0",
+   "date": "2026-12-24T23:00:00+05:30",
+   "title": "GoodNight 2: missions, reactions, tonight's question and Ashwini AI's note",
+   "type": "feature",
+   "changes": [
+    "Wishes become missions: when the cards open, each partner's wish becomes the other's mission for tomorrow (I'll do it → Mark it done). The next night, the wisher is asked 'Did your wish come true?'; wishes that came true get a ✨ and are counted each week.",
+    "The wish step explains this before you write it, and the waiting screen says what happens when the cards open.",
+    "Tonight's question (optional): one personal question a night, written by Ashwini AI from the couple memory; both answers are revealed together.",
+    "React (❤️ 🤗 😂 🥹 🙏) and reply in one line to your partner's card, and a final 'Say goodnight' tap they see.",
+    "A short note from Ashwini AI under the cards each night, connecting what you both wrote.",
+    "Home card shows today's mission during the day; Our book shows answers, replies, ✨ wishes and the notes.",
+    "Answers and wishes that came true go into the couple memory."
+   ],
+   "pr": null,
+   "by": "Claude"
+  },
   {
    "version": "3.6.0",
    "date": "2026-12-24T13:30:00+05:30",
