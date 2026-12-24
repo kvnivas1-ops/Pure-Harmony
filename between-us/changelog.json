@@ -1,6 +1,22 @@
 {
- "current": "3.4.0",
+ "current": "3.5.0",
  "releases": [
+  {
+   "version": "3.5.0",
+   "date": "2026-12-24T11:30:00+05:30",
+   "title": "GoodNight: a 2-minute ritual before bed",
+   "type": "feature",
+   "changes": [
+    "New GoodNight ritual: each partner shares how their day was (best and hardest part), one thank-you and one wish for tomorrow.",
+    "Entries stay sealed until both partners have written; then both are revealed together, with a 'nights together' count.",
+    "Opens by itself the first time someone opens the app after 8:30 pm (until 4 am), and again for the reveal once both are done. 'Later' skips it for the night.",
+    "Home card shows tonight's status, and during the day last night's thank-you from your partner.",
+    "'Our book': every night you've both said goodnight, newest first.",
+    "Each completed night goes into the couple memory, so Ashwini AI can build on thank-yous and wishes. GoodNight opens, completions and book visits are tracked for Insights."
+   ],
+   "pr": 30,
+   "by": "Claude"
+  },
   {
    "version": "3.4.0",
    "date": "2026-12-16T21:30:00+05:30",
