@@ -1036,3 +1036,66 @@ body.menu-open{overflow:hidden}
 }
 .topbar .menu-btn:not(.hidden) + .brand{margin-right:auto}
 @media (max-width:760px){.topbar .menu-btn:not(.hidden) ~ .bu-nav{display:none}}
+
+/* ===================== GoodNight 2 ===================== */
+.gn-card{display:block}
+.gn-card-row{display:flex;align-items:center;gap:16px}
+@media (max-width:640px){.gn-card-row{flex-wrap:wrap}.gn-card-row .primary{width:100%}}
+/* Missions */
+.gn-mission{display:flex;align-items:center;gap:12px;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(227,197,143,.12);border:1px solid rgba(227,197,143,.35);text-align:left}
+.gn-mission.theirs{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.14)}
+.gn-mission-ico{font-size:22px;flex:none}
+.gn-mission > div{flex:1;min-width:0}
+.gn-mission small{display:block;font-size:11px;letter-spacing:.12em;color:#e3c58f;font-weight:700}
+.gn-mission p{margin:2px 0 0;color:#f4efe4;font-size:14px;line-height:1.4}
+.gn-mission b{font-weight:600}
+.gn-pill{flex:none;font-size:12px;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.1);color:#dfe5ea;white-space:nowrap}
+.gn-pill.done{background:rgba(227,197,143,.22);color:#fbf6ea}
+.gn-pill-btn{flex:none;border:0;border-radius:999px;padding:9px 14px;background:#e3c58f;color:#1c2b3a;font:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.gn-pill-btn:hover{background:#ecd3a5}
+@media (max-width:520px){.gn-mission{flex-wrap:wrap}.gn-mission .gn-pill-btn,.gn-mission .gn-pill{margin-left:34px}}
+.gn-missions{margin:22px 0 6px;text-align:left}
+.gn-missions h3{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#e3c58f;margin:0 0 4px}
+.gn-left{text-align:left;max-width:520px;margin:0 auto 18px}
+/* Steps */
+.gn-explain{display:flex;gap:12px;align-items:flex-start;margin:4px 0 0;padding:12px 14px;border-radius:14px;background:rgba(227,197,143,.10);border:1px dashed rgba(227,197,143,.4)}
+.gn-explain span{font-size:20px}
+.gn-explain p{margin:0;color:#dfe5ea;font-size:14px;line-height:1.5}
+.gn-explain b{color:#fbf6ea}
+.gn-choice{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.gn-ghost{border:1px solid rgba(255,255,255,.25);background:transparent;color:#fbf6ea;border-radius:999px;padding:13px 22px;font:inherit;font-weight:600;cursor:pointer}
+.gn-ghost:hover{border-color:#e3c58f}
+.gn-q-label{margin:14px 0 0;font-size:11px;font-weight:700;letter-spacing:.16em;color:#e3c58f}
+.gn-q-text{font-family:'Playfair Display',serif;font-size:22px;line-height:1.3;color:#fbf6ea;margin:4px 0 14px}
+.gn-q-text.small{font-size:16px;margin:0 0 8px;color:#dfe5ea}
+.gn-thinking{display:inline-flex;gap:5px;margin:14px 0 6px}
+.gn-thinking span{width:7px;height:7px;border-radius:50%;background:#e3c58f;opacity:.4;animation:gn-dot 1.2s infinite}
+.gn-thinking span:nth-child(2){animation-delay:.2s}.gn-thinking span:nth-child(3){animation-delay:.4s}
+@keyframes gn-dot{0%,100%{opacity:.25}50%{opacity:1}}
+/* Reactions & replies */
+.gn-react{display:flex;gap:6px;margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.1)}
+.gn-react-btn{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);font-size:19px;cursor:pointer;transition:transform .12s}
+.gn-react-btn:hover{transform:scale(1.1)}
+.gn-react-btn.on{background:rgba(227,197,143,.25);border-color:#e3c58f}
+.gn-reply-form{display:flex;gap:8px;margin-top:10px}
+.gn-reply-form input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;font-size:14px}
+.gn-reply-form .gn-ghost{padding:9px 14px;font-size:13px}
+.gn-reply{margin:12px 0 0 !important;padding-top:10px;border-top:1px solid rgba(255,255,255,.1);font-style:italic}
+.gn-reaction{font-style:normal;font-size:18px}
+.gn-came-true{display:inline-block;margin-left:4px;font-size:12px;font-style:normal;color:#e3c58f;font-weight:700}
+/* Ashwini AI note */
+.gn-ai-note{display:flex;gap:12px;align-items:flex-start;text-align:left;margin:18px 0 0;padding:16px 18px;border-radius:16px;
+  background:linear-gradient(135deg,rgba(227,197,143,.16),rgba(255,255,255,.05));border:1px solid rgba(227,197,143,.3);opacity:0;animation:gn-rise .6s 1.2s ease-out forwards}
+.gn-ai-note img{border-radius:50%;flex:none}
+.gn-ai-note small{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#e3c58f}
+.gn-ai-note p{margin:4px 0 0;color:#fbf6ea;line-height:1.55;font-size:15px}
+.gn-said{margin:6px 0 0;color:#e3c58f;font-weight:600}
+.gn-book-note{margin:10px 0 0;padding:12px 14px;border-radius:12px;background:rgba(227,197,143,.08);color:#dfe5ea;font-size:14px;line-height:1.5}
+.gn-book-note small{display:block;font-size:11px;letter-spacing:.14em;color:#e3c58f;font-weight:700;margin-bottom:2px}
+/* Re-renders after a reaction shouldn't replay the animation */
+.gn-reveal.no-anim .gn-entry,.gn-reveal.no-anim .gn-closing,.gn-reveal.no-anim .gn-ai-note{animation:none;opacity:1}
+.gn-reveal.no-anim .gn-merge .gn-light{animation:none}
+.gn-reveal.no-anim .gn-merge .gn-light.me{transform:translateX(32px) scale(1.15)}
+.gn-reveal.no-anim .gn-merge .gn-light.them{transform:translateX(-32px) scale(1.15)}
+@media (prefers-reduced-motion:reduce){.gn-ai-note{animation:none;opacity:1}.gn-thinking span{animation:none;opacity:.8}}
+@media (max-width:520px){.gn-mission > div{flex-basis:calc(100% - 46px)}}
